@@ -49,6 +49,7 @@ Set `"preset"` on `timeline.json` (or override with explicit `width` / `height`)
 | `npm run studio [-- --project <slug>]` | Launch Remotion Studio with project `--public-dir` and `--props` |
 | `npm run render [-- --project <slug>] [--no-master] [--skip-qa]` | Render H.264 MP4, master audio to `-14 LUFS`, and run `ffprobe` + contact-sheet QA |
 | `npm run master-audio -- --video <in> --out <out> [options]` | Standalone `ffmpeg` VO cleanup, sidechain ducking, fade-out, and `-14 LUFS` pass |
+| `npm run jumpcut -- --input <video> [--project <slug>] [--dry-run]` | Auto-splice detected silences out of talking-head video |
 | `npm run typecheck` | Run `tsc --noEmit` |
 
 ## Make Shortcuts

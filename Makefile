@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help doctor typecheck new validate studio render transcribe ingest-screen ingest-audio ingest-web ingest-youtube
+.PHONY: help doctor typecheck new validate studio render transcribe ingest-screen ingest-audio ingest-web ingest-youtube jumpcut
 
 PRESET ?= 9:16
 CHROME := /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
@@ -21,6 +21,7 @@ help:
 	@echo "  make ingest-audio IN=<file> [P=<slug>] [NAME=<file>]"
 	@echo "  make ingest-web URL=<url> [P=<slug>] [NAME=<file>]"
 	@echo "  make ingest-youtube URL=<url> [P=<slug>] [NAME=<file>] [SECTION=<*start-end>]"
+	@echo "  make jumpcut IN=<file> [P=<slug>] [NAME=<file>] Auto-splice silences out of video"
 	@echo ""
 	@echo "Variables: P=<slug>  PRESET=9:16|16:9|1:1|4:5  IN=<file>  URL=<url>  NAME=<file>  SECTION=<*start-end>  FLAGS=..."
 
@@ -83,3 +84,7 @@ ingest-web:
 ingest-youtube:
 	@test -n "$(URL)" || (echo "Error: URL=<url> is required" && exit 1)
 	npm run ingest -- youtube --url "$(URL)" $(PROJECT_FLAG) $(NAME_FLAG) $(SECTION_FLAG)
+
+jumpcut:
+	@test -n "$(IN)" || (echo "Error: IN=<file> is required" && exit 1)
+	npm run jumpcut -- --input "$(IN)" $(PROJECT_FLAG) $(NAME_FLAG)
