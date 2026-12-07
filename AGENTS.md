@@ -1,6 +1,6 @@
 # ShortForge
 
-Local agent-driven video generation kit (`remotion` + `@remotion/transitions` + `ffmpeg` + `playwright-cli` + `uvx yt-dlp` + `uvx mlx-whisper`).
+Local agent-driven video generation kit (`remotion` + `@remotion/transitions` + `ffmpeg` + `playwright-cli` + `uvx yt-dlp` + `uvx mlx-whisper` + `uvx mlx-audio`).
 
 ## Commands
 
@@ -8,6 +8,7 @@ Local agent-driven video generation kit (`remotion` + `@remotion/transitions` + 
 - New project: `npm run new-project -- <slug> [--preset 9:16|16:9|1:1|4:5]`
 - Ingest media: `npm run ingest -- <screen|youtube|web|audio> [options]`
 - Transcribe VO: `npm run transcribe -- --input <file> [--project <slug>] [--trim-silence]`
+- Local TTS: `npm run tts -- --text "..." [--lang en|el] [--voice <wav>] [--project <slug>]` (auto-uses `voices/default.wav` if present)
 - Validate timeline: `npm run validate [-- --project <slug>]`
 - Interactive preview: `npm run studio [-- --project <slug>]`
 - Render + master + QA: `npm run render [-- --project <slug>] [--no-master] [--skip-qa]` (uses system Chrome via `--browser-executable` because Remotion's bundled `chrome-headless-shell` stalls on `requestAnimationFrame` here)

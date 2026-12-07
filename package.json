@@ -13,7 +13,8 @@
     "studio": "node scripts/studio.mjs",
     "transcribe": "node scripts/transcribe.mjs",
     "master-audio": "node scripts/master-audio.mjs",
-    "jumpcut": "node scripts/jumpcut.mjs"
+    "jumpcut": "node scripts/jumpcut.mjs",
+    "tts": "node scripts/tts.mjs"
   },
   "keywords": [],
   "type": "module",

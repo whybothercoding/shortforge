@@ -50,6 +50,7 @@ Set `"preset"` on `timeline.json` (or override with explicit `width` / `height`)
 | `npm run render [-- --project <slug>] [--no-master] [--skip-qa]` | Render H.264 MP4, master audio to `-14 LUFS`, and run `ffprobe` + contact-sheet QA |
 | `npm run master-audio -- --video <in> --out <out> [options]` | Standalone `ffmpeg` VO cleanup, sidechain ducking, fade-out, and `-14 LUFS` pass |
 | `npm run jumpcut -- --input <video> [--project <slug>] [--dry-run]` | Auto-splice detected silences out of talking-head video |
+| `npm run tts -- --text "..." [--lang en\|el] [--voice <wav>] [--project <slug>] [--name vo.wav]` | Local English/Greek voice-cloned TTS via `mlx-audio` (`voices/default.wav` auto-used if present) |
 | `npm run typecheck` | Run `tsc --noEmit` |
 
 ## Make Shortcuts
@@ -58,5 +59,6 @@ Set `"preset"` on `timeline.json` (or override with explicit `width` / `height`)
 make help
 make doctor
 make new P=my-short PRESET=9:16
+make tts TEXT="Hello world" P=my-short LANG=en
 make render P=my-short
 ```

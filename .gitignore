@@ -5,3 +5,4 @@ projects/*/out/
 .DS_Store
 *.log
 .playwright-cli/
+voices/
