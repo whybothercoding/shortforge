@@ -7,6 +7,8 @@ import {ASPECT_PRESETS, resolveDimensions, resolveProject} from './lib/project.m
 const VALID_SCENE_TYPES = new Set(['screen', 'github-readme', 'youtube-clip', 'ken-burns', 'outro']);
 const VALID_TEXT_EFFECTS = new Set(['slide-up', 'curtain-reveal', 'scramble-text', 'glitch-text']);
 const VALID_TRANSITIONS = new Set(['overlay-wipe', 'portal-zoom', 'flash', 'tile-dissolve', 'elastic-slide']);
+const VALID_FACE_BUBBLE_POSITIONS = new Set(['top-left', 'top-right', 'bottom-left', 'bottom-right', 'hidden']);
+const VALID_FACE_BUBBLE_SHAPES = new Set(['circle', 'rounded']);
 
 const isPositiveInt = (v) => Number.isInteger(v) && v > 0;
 const isNonNegInt = (v) => Number.isInteger(v) && v >= 0;
@@ -127,6 +129,40 @@ export function validateTimeline(timelinePath, mediaDir) {
     }
   }
 
+  if (timeline.faceBubble !== undefined) {
+    const fb = timeline.faceBubble;
+    if (!fb || typeof fb !== 'object' || Array.isArray(fb)) {
+      errors.push('timeline.faceBubble must be an object');
+    } else {
+      if (typeof fb.src !== 'string' || fb.src.trim() === '') {
+        errors.push('timeline.faceBubble.src must be a non-empty string');
+      } else {
+        const fbPath = path.join(mediaDir, fb.src);
+        if (!fs.existsSync(fbPath)) {
+          errors.push(`Face bubble file not found: ${fbPath}`);
+        }
+      }
+      if (fb.position !== undefined && !VALID_FACE_BUBBLE_POSITIONS.has(fb.position)) {
+        errors.push(`timeline.faceBubble.position "${fb.position}" is invalid`);
+      }
+      if (fb.shape !== undefined && !VALID_FACE_BUBBLE_SHAPES.has(fb.shape)) {
+        errors.push(`timeline.faceBubble.shape "${fb.shape}" must be "circle" or "rounded"`);
+      }
+      if (fb.size !== undefined && (typeof fb.size !== 'number' || !Number.isFinite(fb.size) || fb.size <= 0)) {
+        errors.push('timeline.faceBubble.size must be a positive number');
+      }
+      if (fb.startFrom !== undefined && !isNonNegInt(fb.startFrom)) {
+        errors.push('timeline.faceBubble.startFrom must be a non-negative integer');
+      }
+      if (fb.endAt !== undefined && !isNonNegInt(fb.endAt)) {
+        errors.push('timeline.faceBubble.endAt must be a non-negative integer');
+      }
+      if (isNonNegInt(fb.startFrom) && isNonNegInt(fb.endAt) && fb.endAt <= fb.startFrom) {
+        errors.push(`timeline.faceBubble.endAt (${fb.endAt}) must be greater than startFrom (${fb.startFrom})`);
+      }
+    }
+  }
+
   if (!Array.isArray(timeline.scenes) || timeline.scenes.length === 0) {
     errors.push('timeline.scenes must be a non-empty array');
   } else {
@@ -185,6 +221,23 @@ export function validateTimeline(timelinePath, mediaDir) {
         scene.endAt <= scene.startFrom
       ) {
         errors.push(`${label}.endAt (${scene.endAt}) must be greater than startFrom (${scene.startFrom})`);
+      }
+
+      if (scene.faceBubble !== undefined) {
+        const sfb = scene.faceBubble;
+        if (!sfb || typeof sfb !== 'object' || Array.isArray(sfb)) {
+          errors.push(`${label}.faceBubble must be an object`);
+        } else {
+          if (sfb.position !== undefined && !VALID_FACE_BUBBLE_POSITIONS.has(sfb.position)) {
+            errors.push(`${label}.faceBubble.position "${sfb.position}" is invalid`);
+          }
+          if (sfb.shape !== undefined && !VALID_FACE_BUBBLE_SHAPES.has(sfb.shape)) {
+            errors.push(`${label}.faceBubble.shape "${sfb.shape}" must be "circle" or "rounded"`);
+          }
+          if (sfb.size !== undefined && (typeof sfb.size !== 'number' || !Number.isFinite(sfb.size) || sfb.size <= 0)) {
+            errors.push(`${label}.faceBubble.size must be a positive number`);
+          }
+        }
       }
 
       if (scene.transitionAfter !== undefined) {

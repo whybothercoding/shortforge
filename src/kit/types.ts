@@ -41,6 +41,30 @@ export interface KenBurnsSpec {
   toY?: number;
 }
 
+export type FaceBubblePosition =
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'hidden';
+
+export type FaceBubbleShape = 'circle' | 'rounded';
+
+export interface FaceBubbleOverride {
+  position?: FaceBubblePosition;
+  size?: number;
+  shape?: FaceBubbleShape;
+}
+
+export interface FaceBubbleSpec extends FaceBubbleOverride {
+  src: string;
+  startFrom?: number;
+  endAt?: number;
+  muted?: boolean;
+  volume?: number;
+  borderColor?: string;
+}
+
 export interface SceneSpec {
   id: string;
   type: SceneType;
@@ -68,6 +92,7 @@ export interface SceneSpec {
   };
   callout?: CalloutSpec;
   kenBurns?: KenBurnsSpec;
+  faceBubble?: FaceBubbleOverride;
   transitionAfter?: {
     type: TransitionType;
     durationFrames: number;
@@ -104,5 +129,6 @@ export interface TimelineSpec {
     volume?: number;
   };
   captions?: CaptionsSpec;
+  faceBubble?: FaceBubbleSpec;
   scenes: SceneSpec[];
 }

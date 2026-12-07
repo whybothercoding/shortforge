@@ -33,3 +33,7 @@ Deterministic, frame-driven Remotion primitives ported from `matinmonshizadeh/an
 - `audio?: { src, volume, fadeOutSec? }` — optional background music track (`fadeOutSec` defaults to `1.2`s during mastering)
 - `voiceover?: { src, volume? }` — optional voiceover track (default `volume: 1`; cleaned & sidechain-ducks music during mastering to `-14 LUFS`)
 - `captions?: { src?, words?, style?, position?, maxWordsPerLine?, highlightColor? }` — deterministic word-synced overlay (`style`: `'karaoke' | 'pill'`, `position`: `'bottom' | 'center'`). `src` points to a `captions.json` file in `mediaDir` (hydrated into `words` at validate/render time) or `words` can be provided inline.
+
+## Face Bubble Overlay (`faceBubble`)
+- `faceBubble?: { src, position?, shape?, size?, borderColor?, startFrom?, endAt?, muted?, volume? }` — composition-level PiP talking-head `<OffthreadVideo>` that stays mounted across cuts for continuous lip-sync (`position`: `'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'hidden'`, default `'top-right'`; `shape`: `'circle' | 'rounded'`, default `'circle'`; `size`: diameter/side in px; `muted`: default `true`).
+- Per-scene `scene.faceBubble?: { position?, shape?, size? }` overrides defaults and spring-animates smoothly between corners, shapes, sizes, and `hidden` state.

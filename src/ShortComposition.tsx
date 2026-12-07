@@ -3,6 +3,7 @@ import {Audio, staticFile} from 'remotion';
 import {TransitionSeries, linearTiming} from '@remotion/transitions';
 import type {TimelineSpec} from './kit/types';
 import {CaptionsOverlay} from './kit/captions';
+import {FaceBubbleOverlay} from './kit/face-bubble';
 import {KenBurnsScene, OutroScene, ReadmeScene, ScreenScene, YoutubeScene} from './kit/frames';
 import {getTransitionPresentation} from './kit/transitions';
 
@@ -104,6 +105,9 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
           );
         })}
       </TransitionSeries>
+      {timeline.faceBubble?.src ? (
+        <FaceBubbleOverlay faceBubble={timeline.faceBubble} scenes={timeline.scenes} />
+      ) : null}
       {timeline.captions?.words?.length ? <CaptionsOverlay captions={timeline.captions} /> : null}
     </>
   );
