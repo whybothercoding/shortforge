@@ -16,7 +16,7 @@ Deterministic, frame-driven Remotion primitives ported from `matinmonshizadeh/an
 - `glitch-text` — brief cyan/magenta RGB split + slice jitter
 
 ## Scene Rigs (`type`)
-- `screen` — zoomed 16:9 screen recording (`zoom: {from, to, originX, originY}`)
-- `github-readme` — framed browser card with vertical scroll (`scroll: {fromY, toY}`, `tilt25d?: boolean`)
-- `youtube-clip` — centered 16:9 card over blurred ambient fill
+- `screen` — zoomed 16:9 screen recording (`zoom: {from, to, originX, originY}`, `startFrom?`, `endAt?`, `muted?` (default `true`), `volume?`)
+- `github-readme` — framed browser card with vertical scroll (`scroll: {fromY, toY}`, `tilt25d?: boolean`, `url?` (defaults to `'preview'`))
+- `youtube-clip` — centered 16:9 card over blurred ambient fill (`startFrom?`, `endAt?`, `muted?` (default `true`), `volume?`)
 - `outro` — radial-gradient closing card

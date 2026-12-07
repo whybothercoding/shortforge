@@ -21,6 +21,11 @@ export interface SceneSpec {
   id: string;
   type: SceneType;
   src?: string;
+  url?: string;
+  startFrom?: number;
+  endAt?: number;
+  muted?: boolean;
+  volume?: number;
   durationFrames: number;
   title: string;
   subtitle: string;
@@ -47,7 +52,7 @@ export interface TimelineSpec {
   fps: number;
   width: number;
   height: number;
-  audio: {
+  audio?: {
     src: string;
     volume: number;
   };

@@ -1,17 +1,18 @@
 import React from 'react';
 import {Audio, staticFile} from 'remotion';
 import {TransitionSeries, linearTiming} from '@remotion/transitions';
-import rawTimeline from './timeline.json';
 import type {TimelineSpec} from './kit/types';
 import {OutroScene, ReadmeScene, ScreenScene, YoutubeScene} from './kit/frames';
 import {getTransitionPresentation} from './kit/transitions';
 
-const timeline = rawTimeline as TimelineSpec;
+export type ShortCompositionProps = {
+  timeline: TimelineSpec;
+};
 
-export const ShortComposition: React.FC = () => {
+export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) => {
   return (
     <>
-      <Audio src={staticFile(timeline.audio.src)} volume={timeline.audio.volume} />
+      {timeline.audio?.src && <Audio src={staticFile(timeline.audio.src)} volume={timeline.audio.volume} />}
       <TransitionSeries>
         {timeline.scenes.map((scene) => {
           let content: React.ReactNode = null;
@@ -24,6 +25,10 @@ export const ShortComposition: React.FC = () => {
                 subtitle={scene.subtitle}
                 textEffect={scene.textEffect}
                 durationFrames={scene.durationFrames}
+                startFrom={scene.startFrom}
+                endAt={scene.endAt}
+                muted={scene.muted}
+                volume={scene.volume}
                 zoom={scene.zoom}
               />
             );
@@ -31,6 +36,7 @@ export const ShortComposition: React.FC = () => {
             content = (
               <ReadmeScene
                 src={scene.src}
+                url={scene.url}
                 badge={scene.badge}
                 title={scene.title}
                 subtitle={scene.subtitle}
@@ -49,6 +55,10 @@ export const ShortComposition: React.FC = () => {
                 subtitle={scene.subtitle}
                 textEffect={scene.textEffect}
                 durationFrames={scene.durationFrames}
+                startFrom={scene.startFrom}
+                endAt={scene.endAt}
+                muted={scene.muted}
+                volume={scene.volume}
               />
             );
           } else {

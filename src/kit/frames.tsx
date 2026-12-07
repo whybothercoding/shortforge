@@ -10,8 +10,24 @@ export const ScreenScene: React.FC<{
   subtitle: string;
   textEffect?: TextEffect;
   durationFrames: number;
+  startFrom?: number;
+  endAt?: number;
+  muted?: boolean;
+  volume?: number;
   zoom?: {from: number; to: number; originX: number; originY: number};
-}> = ({src, badge, title, subtitle, textEffect, durationFrames, zoom}) => {
+}> = ({
+  src,
+  badge,
+  title,
+  subtitle,
+  textEffect,
+  durationFrames,
+  startFrom,
+  endAt,
+  muted = true,
+  volume,
+  zoom,
+}) => {
   const frame = useCurrentFrame();
   const from = zoom?.from ?? 1.6;
   const to = zoom?.to ?? 2.2;
@@ -35,7 +51,10 @@ export const ScreenScene: React.FC<{
       >
         <OffthreadVideo
           src={staticFile(src)}
-          muted
+          startFrom={startFrom}
+          endAt={endAt}
+          muted={muted}
+          volume={volume}
           style={{width: '100%', height: '100%', objectFit: 'contain'}}
         />
       </AbsoluteFill>
@@ -57,6 +76,7 @@ export const ScreenScene: React.FC<{
 
 export const ReadmeScene: React.FC<{
   src: string;
+  url?: string;
   badge: string;
   title: string;
   subtitle: string;
@@ -64,7 +84,7 @@ export const ReadmeScene: React.FC<{
   tilt25d?: boolean;
   durationFrames: number;
   scroll?: {fromY: number; toY: number};
-}> = ({src, badge, title, subtitle, textEffect, tilt25d = false, durationFrames, scroll}) => {
+}> = ({src, url, badge, title, subtitle, textEffect, tilt25d = false, durationFrames, scroll}) => {
   const frame = useCurrentFrame();
   const fromY = scroll?.fromY ?? -40;
   const toY = scroll?.toY ?? -1300;
@@ -116,7 +136,7 @@ export const ReadmeScene: React.FC<{
           <span style={{width: 12, height: 12, borderRadius: 6, backgroundColor: '#f59e0b'}} />
           <span style={{width: 12, height: 12, borderRadius: 6, backgroundColor: '#10b981'}} />
           <span style={{marginLeft: 14, fontFamily: FONT_STACK, fontSize: 20, color: '#a1a1aa', fontWeight: 500}}>
-            github.com/matinmonshizadeh/animation-handbook
+            {url ?? 'preview'}
           </span>
         </div>
 
@@ -147,7 +167,11 @@ export const YoutubeScene: React.FC<{
   subtitle: string;
   textEffect?: TextEffect;
   durationFrames: number;
-}> = ({src, badge, title, subtitle, textEffect, durationFrames}) => {
+  startFrom?: number;
+  endAt?: number;
+  muted?: boolean;
+  volume?: number;
+}> = ({src, badge, title, subtitle, textEffect, durationFrames, startFrom, endAt, muted = true, volume}) => {
   const frame = useCurrentFrame();
   const cardScale = interpolate(frame, [0, durationFrames], [0.98, 1.04], {
     extrapolateLeft: 'clamp',
@@ -159,6 +183,8 @@ export const YoutubeScene: React.FC<{
       <AbsoluteFill style={{transform: 'scale(1.25)', filter: 'blur(34px) brightness(0.38)'}}>
         <OffthreadVideo
           src={staticFile(src)}
+          startFrom={startFrom}
+          endAt={endAt}
           muted
           style={{width: '100%', height: '100%', objectFit: 'cover'}}
         />
@@ -178,7 +204,10 @@ export const YoutubeScene: React.FC<{
         >
           <OffthreadVideo
             src={staticFile(src)}
-            muted
+            startFrom={startFrom}
+            endAt={endAt}
+            muted={muted}
+            volume={volume}
             style={{width: '100%', height: '100%', objectFit: 'cover'}}
           />
         </div>
