@@ -11,7 +11,8 @@
     "new-project": "node scripts/new-project.mjs",
     "ingest": "node scripts/ingest.mjs",
     "studio": "node scripts/studio.mjs",
-    "transcribe": "node scripts/transcribe.mjs"
+    "transcribe": "node scripts/transcribe.mjs",
+    "master-audio": "node scripts/master-audio.mjs"
   },
   "keywords": [],
   "type": "module",

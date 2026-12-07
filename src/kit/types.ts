@@ -97,6 +97,7 @@ export interface TimelineSpec {
   audio?: {
     src: string;
     volume: number;
+    fadeOutSec?: number;
   };
   voiceover?: {
     src: string;

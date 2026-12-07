@@ -30,6 +30,6 @@ Deterministic, frame-driven Remotion primitives ported from `matinmonshizadeh/an
 - `outro` — radial-gradient closing card
 
 ## Audio & Captions (`TimelineSpec`)
-- `audio?: { src, volume }` — optional background music track
-- `voiceover?: { src, volume? }` — optional voiceover track (default `volume: 1`)
+- `audio?: { src, volume, fadeOutSec? }` — optional background music track (`fadeOutSec` defaults to `1.2`s during mastering)
+- `voiceover?: { src, volume? }` — optional voiceover track (default `volume: 1`; cleaned & sidechain-ducks music during mastering to `-14 LUFS`)
 - `captions?: { src?, words?, style?, position?, maxWordsPerLine?, highlightColor? }` — deterministic word-synced overlay (`style`: `'karaoke' | 'pill'`, `position`: `'bottom' | 'center'`). `src` points to a `captions.json` file in `mediaDir` (hydrated into `words` at validate/render time) or `words` can be provided inline.

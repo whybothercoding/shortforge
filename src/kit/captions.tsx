@@ -128,7 +128,7 @@ export const CaptionsOverlay: React.FC<{captions: CaptionsSpec}> = ({captions}) 
                   key={`${w.startSec}-${idx}`}
                   style={{
                     display: 'inline-block',
-                    padding: isActive ? '2px 12px' : '2px 4px',
+                    padding: '2px 10px',
                     borderRadius: 10,
                     backgroundColor: isActive ? highlightColor : 'transparent',
                     color: isActive ? '#09090b' : isPast ? '#ffffff' : 'rgba(255, 255, 255, 0.72)',

@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {CHROME_EXECUTABLE, resolveDimensions, resolveProject} from './lib/project.mjs';
+import {masterAudio, measureLoudness} from './master-audio.mjs';
 import {validateTimeline} from './validate-timeline.mjs';
 
 const {values} = parseArgs({
@@ -12,6 +13,7 @@ const {values} = parseArgs({
     out: {type: 'string'},
     crf: {type: 'string', default: '18'},
     'skip-qa': {type: 'boolean', default: false},
+    'no-master': {type: 'boolean', default: false},
   },
 });
 
@@ -34,13 +36,18 @@ fs.mkdirSync(project.outDir, {recursive: true});
 const tmpPropsPath = path.join(os.tmpdir(), `shortforge-props-${project.slug}-${process.pid}.json`);
 fs.writeFileSync(tmpPropsPath, JSON.stringify({timeline}), 'utf8');
 
+const shouldMaster = !values['no-master'] && Boolean(timeline.audio?.src || timeline.voiceover?.src);
+const rawRenderOut = shouldMaster
+  ? path.join(project.outDir, `.${project.slug}-raw-${process.pid}.mp4`)
+  : outFile;
+
 try {
   const renderArgs = [
     'remotion',
     'render',
     'src/index.ts',
     'ShortVideo',
-    outFile,
+    rawRenderOut,
     '--codec=h264',
     `--crf=${values.crf}`,
     `--public-dir=${project.mediaDir}`,
@@ -52,8 +59,25 @@ try {
   if (renderRes.status !== 0) {
     process.exit(renderRes.status ?? 1);
   }
+
+  if (shouldMaster) {
+    masterAudio({
+      videoPath: rawRenderOut,
+      outPath: outFile,
+      musicPath: timeline.audio?.src ? path.join(project.mediaDir, timeline.audio.src) : undefined,
+      musicVolume: timeline.audio?.volume ?? 0.85,
+      voiceoverPath: timeline.voiceover?.src ? path.join(project.mediaDir, timeline.voiceover.src) : undefined,
+      voiceoverVolume: timeline.voiceover?.volume ?? 1,
+      durationSec: summary.frames / timeline.fps,
+      fadeOutSec: timeline.audio?.fadeOutSec ?? 1.2,
+      targetLufs: -14,
+    });
+  }
 } finally {
   fs.rmSync(tmpPropsPath, {force: true});
+  if (shouldMaster) {
+    fs.rmSync(rawRenderOut, {force: true});
+  }
 }
 
 if (values['skip-qa']) {
@@ -127,7 +151,11 @@ if (ffmpegRes.status !== 0) {
   process.exit(ffmpegRes.status ?? 1);
 }
 
+const hasAudio = (probe.streams ?? []).some((s) => s.codec_type === 'audio');
+const lufs = hasAudio ? measureLoudness(outFile) : null;
+const lufsLabel = lufs !== null ? ` | ${lufs.toFixed(1)} LUFS` : '';
+
 const sizeMb = (fs.statSync(outFile).size / (1024 * 1024)).toFixed(2);
 console.log(
-  `QA PASS: ${outFile} (${sizeMb} MB) | ${videoStream.codec_name} ${videoStream.width}x${videoStream.height} | ${actualDuration.toFixed(2)}s (expected ${expectedDuration.toFixed(2)}s) | sheet: ${qaSheetPath}`,
+  `QA PASS: ${outFile} (${sizeMb} MB) | ${videoStream.codec_name} ${videoStream.width}x${videoStream.height} | ${actualDuration.toFixed(2)}s (expected ${expectedDuration.toFixed(2)}s)${lufsLabel} | sheet: ${qaSheetPath}`,
 );

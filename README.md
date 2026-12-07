@@ -1,23 +1,52 @@
 # ShortForge
 
-Local, agent-driven video production kit built on **Remotion + `ffmpeg` + `playwright-cli` + `yt-dlp`**. Editorial decisions live in `src/timeline.json`; rendering and deterministic motion primitives live in `src/kit/`.
+Local, agent-driven video production kit built on **Remotion + `ffmpeg` + `playwright-cli` + `yt-dlp` + `mlx-whisper`**. Editorial state lives per project in `projects/<slug>/timeline.json` (or `src/timeline.json` for the default demo); deterministic frame-driven motion primitives live in `src/kit/`.
 
-## Workflow
+## Aspect Ratio Presets
 
-1. **Ingest** media into `public/` (`ffmpeg` for normalization/loudness, `playwright-cli` for web/GitHub captures, `uvx yt-dlp --download-sections` for external B-roll).
-2. **Edit plan** in `src/timeline.json` using the typed primitives documented in `src/kit/CATALOG.md`.
-3. **Render & self-QA**:
+Set `"preset"` on `timeline.json` (or override with explicit `width` / `height`):
+- `9:16` — `1080×1920` vertical short (default)
+- `16:9` — `1920×1080` landscape widescreen
+- `1:1` — `1080×1080` square feed
+- `4:5` — `1080×1350` portrait feed
+
+## Production Workflow
+
+1. **Create a project:**
    ```bash
-   npm run typecheck
-   npm run render        # outputs out/test-short.mp4 via system Chrome
-   npx remotion studio   # optional interactive timeline preview
+   npm run new-project -- my-video --preset 9:16
    ```
+2. **Ingest media** into `projects/<slug>/media/`:
+   ```bash
+   npm run ingest -- screen --project my-video --input ~/Movies/recording.mov --name screen.mp4
+   npm run ingest -- youtube --project my-video --url "https://youtu.be/..." --section "*0:15-0:25" --name broll.mp4
+   npm run ingest -- web --project my-video --url "https://github.com/owner/repo" --name repo.png
+   npm run ingest -- audio --project my-video --input ~/Audio/vo.wav --name vo.wav
+   ```
+3. **Transcribe voiceover (optional):**
+   ```bash
+   npm run transcribe -- --project my-video --input projects/my-video/media/vo.wav --trim-silence
+   ```
+4. **Author `projects/<slug>/timeline.json`** using primitives from `src/kit/CATALOG.md`, then validate:
+   ```bash
+   npm run validate -- --project my-video
+   ```
+5. **Preview or render + QA:**
+   ```bash
+   npm run studio -- --project my-video
+   npm run render -- --project my-video
+   ```
+   `render` validates the timeline, renders via system Chrome, runs `ffmpeg` audio mastering (VO high-pass + compression, sidechain music ducking, fade-out, and `-14 LUFS` normalization), verifies codec/resolution/duration/loudness with `ffprobe`, and outputs a 3×2 contact sheet (`<slug>-qa-sheet.jpg`).
 
-## Next Steps (Workhorse Roadmap)
+## CLI Reference
 
-1. **Speech & captions pipeline:** Run `mlx-whisper` on voiceover/screen recordings for word-level timestamps -> auto-trim dead air/flubs and drive a synced word-highlight caption component in `src/kit/`.
-2. **Audio mastering & ducking:** Standardize an `ffmpeg` audio chain for voiceover cleanup (high-pass + compression), sidechain ducking of background music under speech, and `-14 LUFS` output normalization.
-3. **Project isolation (`projects/<slug>/`):** Pass `--props` / project directory to `remotion render` so multiple shorts share one `src/kit/` without overwriting `src/timeline.json` or `public/`.
-4. **Ingest CLI (`scripts/ingest.mjs`):** Single command to normalize screen recordings (30fps, H.264), slice YouTube URLs (`uvx yt-dlp --download-sections` with JS challenge solver configured), and capture clean high-DPI web/GitHub screenshots via `playwright-cli`.
-5. **Multi-format presets:** Support `9:16` (Shorts/Reels/TikTok) and `16:9` (YouTube) composition presets driven by `timeline.json`.
-6. **Expand `src/kit/` selectively:** Port additional high-value effects from `matinmonshizadeh/animation-handbook` (e.g. `outline-to-fill`, `ken-burns`, callout highlight/cursor box for screen recordings). Keep all motion frame-driven (`useCurrentFrame()` / `interpolate()` / `spring()`).
+| Command | Purpose |
+| --- | --- |
+| `npm run new-project -- <slug> [--preset 9:16\|16:9\|1:1\|4:5]` | Scaffold `projects/<slug>/` with `media/`, `out/`, and starter `timeline.json` |
+| `npm run ingest -- <screen\|youtube\|web\|audio> [options]` | Normalize/capture media into `projects/<slug>/media/` (or `public/`) |
+| `npm run transcribe -- --input <file> [--project <slug>] [--trim-silence]` | Generate word-level `captions.json` via `mlx-whisper` |
+| `npm run validate [-- --project <slug>]` | Validate `timeline.json`, media paths, and hydrate `captions.src` |
+| `npm run studio [-- --project <slug>]` | Launch Remotion Studio with project `--public-dir` and `--props` |
+| `npm run render [-- --project <slug>] [--no-master] [--skip-qa]` | Render H.264 MP4, master audio to `-14 LUFS`, and run `ffprobe` + contact-sheet QA |
+| `npm run master-audio -- --video <in> --out <out> [options]` | Standalone `ffmpeg` VO cleanup, sidechain ducking, fade-out, and `-14 LUFS` pass |
+| `npm run typecheck` | Run `tsc --noEmit` |
