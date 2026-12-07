@@ -1,8 +1,8 @@
 node_modules/
 out/
-projects/*/media/
-projects/*/out/
+projects/
 .DS_Store
 *.log
 .playwright-cli/
 voices/
+music/
