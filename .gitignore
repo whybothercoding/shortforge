@@ -1,0 +1,6 @@
+node_modules/
+out/
+projects/*/media/
+projects/*/out/
+.DS_Store
+*.log

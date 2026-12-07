@@ -1,0 +1,22 @@
+{
+  "name": "shortforge",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "typecheck": "tsc --noEmit",
+    "render": "remotion render src/index.ts ShortVideo out/test-short.mp4 --codec=h264 --crf=18 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\""
+  },
+  "keywords": [],
+  "type": "module",
+  "dependencies": {
+    "@remotion/cli": "^4.0.548",
+    "@remotion/transitions": "^4.0.548",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548",
+    "typescript": "^7.0.2"
+  }
+}

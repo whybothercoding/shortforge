@@ -1,0 +1,73 @@
+{
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "audio": {
+    "src": "music.m4a",
+    "volume": 0.9
+  },
+  "scenes": [
+    {
+      "id": "hook-screen",
+      "type": "screen",
+      "src": "screen.mp4",
+      "durationFrames": 135,
+      "title": "Agent-Driven Editing",
+      "subtitle": "Screen recording -> 9:16 short",
+      "badge": "01 · SCREEN CAPTURE",
+      "textEffect": "scramble-text",
+      "zoom": {
+        "from": 1.65,
+        "to": 2.35,
+        "originX": 52,
+        "originY": 44
+      },
+      "transitionAfter": {
+        "type": "overlay-wipe",
+        "durationFrames": 18
+      }
+    },
+    {
+      "id": "ref-readme",
+      "type": "github-readme",
+      "src": "github-readme.png",
+      "durationFrames": 135,
+      "title": "176 Web Animations",
+      "subtitle": "matinmonshizadeh/animation-handbook",
+      "badge": "02 · GITHUB REFERENCE",
+      "textEffect": "curtain-reveal",
+      "tilt25d": true,
+      "scroll": {
+        "fromY": -40,
+        "toY": -1350
+      },
+      "transitionAfter": {
+        "type": "portal-zoom",
+        "durationFrames": 18
+      }
+    },
+    {
+      "id": "ref-youtube",
+      "type": "youtube-clip",
+      "src": "yt-ref.mp4",
+      "durationFrames": 126,
+      "title": "External B-Roll Clip",
+      "subtitle": "yt-dlp section slice -> 9:16 card",
+      "badge": "03 · YOUTUBE REFERENCE",
+      "textEffect": "slide-up",
+      "transitionAfter": {
+        "type": "tile-dissolve",
+        "durationFrames": 18
+      }
+    },
+    {
+      "id": "outro-card",
+      "type": "outro",
+      "durationFrames": 78,
+      "title": "src/kit + timeline.json",
+      "subtitle": "100% local · $0 SaaS · frame-accurate",
+      "badge": "MOTION KIT READY",
+      "textEffect": "glitch-text"
+    }
+  ]
+}
