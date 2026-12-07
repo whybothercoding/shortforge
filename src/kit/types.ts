@@ -114,11 +114,19 @@ export interface CaptionsSpec {
   highlightColor?: string;
 }
 
+export interface ThemeSpec {
+  accent?: string;
+  accentSecondary?: string;
+  background?: string;
+  surfaceGlow?: string;
+}
+
 export interface TimelineSpec {
   fps: number;
   preset?: AspectPreset;
   width?: number;
   height?: number;
+  theme?: ThemeSpec;
   audio?: {
     src: string;
     volume: number;

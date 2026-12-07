@@ -36,6 +36,7 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
                 volume={scene.volume}
                 zoom={scene.zoom}
                 callout={scene.callout}
+                theme={timeline.theme}
               />
             );
           } else if (scene.type === 'github-readme' && scene.src) {
@@ -50,6 +51,7 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
                 tilt25d={scene.tilt25d}
                 durationFrames={scene.durationFrames}
                 scroll={scene.scroll}
+                theme={timeline.theme}
               />
             );
           } else if (scene.type === 'youtube-clip' && scene.src) {
@@ -65,6 +67,7 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
                 endAt={scene.endAt}
                 muted={scene.muted}
                 volume={scene.volume}
+                theme={timeline.theme}
               />
             );
           } else if (scene.type === 'ken-burns' && scene.src) {
@@ -77,6 +80,7 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
                 textEffect={scene.textEffect}
                 durationFrames={scene.durationFrames}
                 kenBurns={scene.kenBurns}
+                theme={timeline.theme}
               />
             );
           } else {
@@ -86,6 +90,7 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
                 title={scene.title}
                 subtitle={scene.subtitle}
                 textEffect={scene.textEffect}
+                theme={timeline.theme}
               />
             );
           }
@@ -97,7 +102,7 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
               </TransitionSeries.Sequence>
               {scene.transitionAfter && (
                 <TransitionSeries.Transition
-                  presentation={getTransitionPresentation(scene.transitionAfter.type)}
+                  presentation={getTransitionPresentation(scene.transitionAfter.type, timeline.theme)}
                   timing={linearTiming({durationInFrames: scene.transitionAfter.durationFrames})}
                 />
               )}

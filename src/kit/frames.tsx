@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Img, OffthreadVideo, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {getLayoutMetrics} from './presets';
 import {AnimatedHeading, FONT_STACK} from './text';
-import type {CalloutSpec, KenBurnsSpec, TextEffect} from './types';
+import type {CalloutSpec, KenBurnsSpec, TextEffect, ThemeSpec} from './types';
 
 export const ScreenScene: React.FC<{
   src: string;
@@ -17,6 +17,7 @@ export const ScreenScene: React.FC<{
   volume?: number;
   zoom?: {from: number; to: number; originX: number; originY: number};
   callout?: CalloutSpec;
+  theme?: ThemeSpec;
 }> = ({
   src,
   badge,
@@ -30,6 +31,7 @@ export const ScreenScene: React.FC<{
   volume,
   zoom,
   callout,
+  theme,
 }) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
@@ -111,7 +113,7 @@ export const ScreenScene: React.FC<{
   }
 
   return (
-    <AbsoluteFill style={{backgroundColor: '#09090b', overflow: 'hidden'}}>
+    <AbsoluteFill style={{backgroundColor: theme?.background ?? '#09090b', overflow: 'hidden'}}>
       <AbsoluteFill
         style={{
           justifyContent: 'center',
@@ -140,7 +142,7 @@ export const ScreenScene: React.FC<{
       />
 
       <div style={{position: 'absolute', left: metrics.padX, right: metrics.padX, bottom: metrics.headingBottom}}>
-        <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} />
+        <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} theme={theme} />
       </div>
     </AbsoluteFill>
   );
@@ -156,7 +158,8 @@ export const ReadmeScene: React.FC<{
   tilt25d?: boolean;
   durationFrames: number;
   scroll?: {fromY: number; toY: number};
-}> = ({src, url, badge, title, subtitle, textEffect, tilt25d = false, durationFrames, scroll}) => {
+  theme?: ThemeSpec;
+}> = ({src, url, badge, title, subtitle, textEffect, tilt25d = false, durationFrames, scroll, theme}) => {
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const metrics = getLayoutMetrics(width, height);
@@ -175,7 +178,7 @@ export const ReadmeScene: React.FC<{
   return (
     <AbsoluteFill
       style={{
-        background: 'radial-gradient(circle at 20% 15%, #1e1b4b 0%, #09090b 65%)',
+        background: `radial-gradient(circle at 20% 15%, ${theme?.surfaceGlow ?? '#1e1b4b'} 0%, ${theme?.background ?? '#09090b'} 65%)`,
         padding: `${metrics.readmePadTop}px ${metrics.isLandscape ? metrics.padX : 44}px ${metrics.readmePadBottom}px`,
         perspective: 1400,
       }}
@@ -228,7 +231,7 @@ export const ReadmeScene: React.FC<{
       </div>
 
       <div style={{position: 'absolute', left: metrics.padX, right: metrics.padX, bottom: Math.max(44, metrics.headingBottom - 40)}}>
-        <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} delayFrames={6} />
+        <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} delayFrames={6} theme={theme} />
       </div>
     </AbsoluteFill>
   );
@@ -245,7 +248,8 @@ export const YoutubeScene: React.FC<{
   endAt?: number;
   muted?: boolean;
   volume?: number;
-}> = ({src, badge, title, subtitle, textEffect, durationFrames, startFrom, endAt, muted = true, volume}) => {
+  theme?: ThemeSpec;
+}> = ({src, badge, title, subtitle, textEffect, durationFrames, startFrom, endAt, muted = true, volume, theme}) => {
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const metrics = getLayoutMetrics(width, height);
@@ -255,7 +259,7 @@ export const YoutubeScene: React.FC<{
   });
 
   return (
-    <AbsoluteFill style={{backgroundColor: '#09090b', overflow: 'hidden'}}>
+    <AbsoluteFill style={{backgroundColor: theme?.background ?? '#09090b', overflow: 'hidden'}}>
       <AbsoluteFill style={{transform: 'scale(1.25)', filter: 'blur(34px) brightness(0.38)'}}>
         <OffthreadVideo
           src={staticFile(src)}
@@ -303,7 +307,7 @@ export const YoutubeScene: React.FC<{
       />
 
       <div style={{position: 'absolute', left: metrics.padX, right: metrics.padX, bottom: metrics.headingBottom}}>
-        <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} delayFrames={4} />
+        <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} delayFrames={4} theme={theme} />
       </div>
     </AbsoluteFill>
   );
@@ -317,7 +321,8 @@ export const KenBurnsScene: React.FC<{
   textEffect?: TextEffect;
   durationFrames: number;
   kenBurns?: KenBurnsSpec;
-}> = ({src, badge, title, subtitle, textEffect, durationFrames, kenBurns}) => {
+  theme?: ThemeSpec;
+}> = ({src, badge, title, subtitle, textEffect, durationFrames, kenBurns, theme}) => {
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const metrics = getLayoutMetrics(width, height);
@@ -342,7 +347,7 @@ export const KenBurnsScene: React.FC<{
   );
 
   return (
-    <AbsoluteFill style={{backgroundColor: '#09090b', overflow: 'hidden'}}>
+    <AbsoluteFill style={{backgroundColor: theme?.background ?? '#09090b', overflow: 'hidden'}}>
       <AbsoluteFill style={{transform: `translate(${tx}%, ${ty}%) scale(${scale})`}}>
         <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
       </AbsoluteFill>
@@ -355,7 +360,7 @@ export const KenBurnsScene: React.FC<{
       />
 
       <div style={{position: 'absolute', left: metrics.padX, right: metrics.padX, bottom: metrics.headingBottom}}>
-        <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} delayFrames={4} />
+        <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} delayFrames={4} theme={theme} />
       </div>
     </AbsoluteFill>
   );
@@ -366,19 +371,20 @@ export const OutroScene: React.FC<{
   title: string;
   subtitle: string;
   textEffect?: TextEffect;
-}> = ({badge, title, subtitle, textEffect}) => {
+  theme?: ThemeSpec;
+}> = ({badge, title, subtitle, textEffect, theme}) => {
   const {width, height} = useVideoConfig();
   const metrics = getLayoutMetrics(width, height);
 
   return (
     <AbsoluteFill
       style={{
-        background: 'radial-gradient(circle at 50% 35%, #312e81 0%, #09090b 70%)',
+        background: `radial-gradient(circle at 50% 35%, ${theme?.surfaceGlow ?? '#312e81'} 0%, ${theme?.background ?? '#09090b'} 70%)`,
         justifyContent: 'center',
         padding: `0 ${metrics.outroPadX}px`,
       }}
     >
-      <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} delayFrames={2} />
+      <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} delayFrames={2} theme={theme} />
     </AbsoluteFill>
   );
 };

@@ -1,10 +1,10 @@
 import React, {useId} from 'react';
 import {AbsoluteFill, Easing, interpolate} from 'remotion';
 import type {TransitionPresentation, TransitionPresentationComponentProps} from '@remotion/transitions';
-import type {TransitionType} from './types';
+import type {ThemeSpec, TransitionType} from './types';
 
 type EmptyProps = Record<string, unknown>;
-type WipeProps = {color?: string} & Record<string, unknown>;
+type WipeProps = {color?: string; secondaryColor?: string} & Record<string, unknown>;
 
 /**
  * 03-page-transitions/overlay-wipe:
@@ -18,6 +18,7 @@ const OverlayWipePresentation: React.FC<TransitionPresentationComponentProps<Wip
 }) => {
   const isEntering = presentationDirection === 'entering';
   const color = passedProps.color ?? '#7c3aed';
+  const secondaryColor = passedProps.secondaryColor ?? '#06b6d4';
   const show = isEntering ? presentationProgress >= 0.48 : presentationProgress < 0.48;
   const panelX = interpolate(presentationProgress, [0, 0.5, 1], [-105, 0, 105]);
 
@@ -27,7 +28,7 @@ const OverlayWipePresentation: React.FC<TransitionPresentationComponentProps<Wip
       {isEntering && (
         <AbsoluteFill
           style={{
-            background: `linear-gradient(135deg, ${color}, #06b6d4)`,
+            background: `linear-gradient(135deg, ${color}, ${secondaryColor})`,
             transform: `translateX(${panelX}%) skewX(-6deg) scaleX(1.12)`,
             boxShadow: '0 0 80px rgba(0, 0, 0, 0.55)',
           }}
@@ -215,10 +216,11 @@ export const elasticSlide = (): TransitionPresentation<EmptyProps> => ({
 
 export const getTransitionPresentation = (
   type: TransitionType,
+  theme?: ThemeSpec,
 ): TransitionPresentation<Record<string, unknown>> => {
   switch (type) {
     case 'overlay-wipe':
-      return overlayWipe();
+      return overlayWipe({color: theme?.accent, secondaryColor: theme?.accentSecondary});
     case 'portal-zoom':
       return portalZoom();
     case 'flash':

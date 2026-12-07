@@ -37,3 +37,6 @@ Deterministic, frame-driven Remotion primitives ported from `matinmonshizadeh/an
 ## Face Bubble Overlay (`faceBubble`)
 - `faceBubble?: { src, position?, shape?, size?, borderColor?, startFrom?, endAt?, muted?, volume? }` — composition-level PiP talking-head `<OffthreadVideo>` that stays mounted across cuts for continuous lip-sync (`position`: `'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'hidden'`, default `'top-right'`; `shape`: `'circle' | 'rounded'`, default `'circle'`; `size`: diameter/side in px; `muted`: default `true`).
 - Per-scene `scene.faceBubble?: { position?, shape?, size? }` overrides defaults and spring-animates smoothly between corners, shapes, sizes, and `hidden` state.
+
+## Theme (`theme`)
+- `theme?: { accent?, accentSecondary?, background?, surfaceGlow? }` — optional brand palette applied to badge pills, `curtain-reveal` sweeps, `overlay-wipe` gradients, dark scene canvases, and radial glows (`ReadmeScene`, `OutroScene`).

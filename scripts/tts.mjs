@@ -20,6 +20,7 @@ Options:
   --project <slug>     Target project slug (writes into projects/<slug>/media/; default: public/)
   --name <filename>    Output filename inside mediaDir (default: vo.wav)
   --lang <code>        Language code (default: en; e.g. el for Greek)
+  --speed <number>     Speech tempo multiplier 0.5–2.0 via ffmpeg atempo (default: 1.0)
   --voice <path>       Reference WAV/audio for voice cloning (auto-uses voices/default.wav if present)
   --model <repo>       HuggingFace MLX model ID (default: ${DEFAULT_MODEL})
   -h, --help           Show this help message
@@ -38,6 +39,7 @@ const {values} = parseArgs({
     project: {type: 'string'},
     name: {type: 'string'},
     lang: {type: 'string'},
+    speed: {type: 'string'},
     voice: {type: 'string'},
     model: {type: 'string'},
     help: {type: 'boolean', short: 'h'},
@@ -77,6 +79,10 @@ if (!text) {
 }
 
 const lang = (values.lang ?? 'en').trim() || 'en';
+const speed = values.speed !== undefined ? Number(values.speed) : 1.0;
+if (!Number.isFinite(speed) || speed < 0.5 || speed > 2.0) {
+  fail(`Invalid --speed "${values.speed}". Must be a number between 0.5 and 2.0.`);
+}
 const model = (values.model ?? DEFAULT_MODEL).trim() || DEFAULT_MODEL;
 const outName = (values.name ?? 'vo.wav').trim() || 'vo.wav';
 const project = resolveProject(values.project);
@@ -139,7 +145,7 @@ try {
   execFileSync('uvx', mlxArgs, {stdio: 'inherit'});
 
   const files = fs.readdirSync(tmpDir).sort();
-  const wavFiles = files.filter((f) => f.toLowerCase().endsWith('.wav'));
+  const wavFiles = files.filter((f) => f.toLowerCase().endsWith('.wav') && f !== 'ref-default.wav');
   if (wavFiles.length === 0) {
     fail(`mlx-audio did not produce a .wav file in ${tmpDir}`);
   }
@@ -150,11 +156,13 @@ try {
   fs.mkdirSync(project.mediaDir, {recursive: true});
   const outPath = path.join(project.mediaDir, outName);
 
-  execFileSync(
-    'ffmpeg',
-    ['-y', '-i', genWavPath, '-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '1', outPath],
-    {stdio: 'inherit'},
-  );
+  const ffmpegArgs = ['-y', '-i', genWavPath];
+  if (speed !== 1) {
+    ffmpegArgs.push('-af', `atempo=${speed}`);
+  }
+  ffmpegArgs.push('-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '1', outPath);
+
+  execFileSync('ffmpeg', ffmpegArgs, {stdio: 'inherit'});
 
   const durRaw = execFileSync(
     'ffprobe',
@@ -164,8 +172,9 @@ try {
   const durSec = Number.parseFloat(durRaw);
   const durLabel = Number.isFinite(durSec) ? durSec.toFixed(2) : durRaw;
   const voiceLabel = voicePath ? path.basename(voicePath) : 'default';
+  const speedSuffix = speed !== 1 ? ` | speed=${speed}` : '';
 
-  console.log(`TTS OK: ${outPath} | ${durLabel}s | lang=${lang} | voice=${voiceLabel} | model=${model}`);
+  console.log(`TTS OK: ${outPath} | ${durLabel}s | lang=${lang}${speedSuffix} | voice=${voiceLabel} | model=${model}`);
 } finally {
   fs.rmSync(tmpDir, {recursive: true, force: true});
 }

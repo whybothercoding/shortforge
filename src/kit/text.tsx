@@ -1,7 +1,7 @@
 import React from 'react';
 import {Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {getLayoutMetrics} from './presets';
-import type {TextEffect} from './types';
+import type {TextEffect, ThemeSpec} from './types';
 
 export const FONT_STACK =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif';
@@ -21,10 +21,14 @@ const scrambleString = (text: string, progress: number, frame: number): string =
     .join('');
 };
 
-const BadgePill: React.FC<{badge: string; style?: React.CSSProperties}> = ({badge, style}) => (
+const BadgePill: React.FC<{badge: string; accent?: string; style?: React.CSSProperties}> = ({
+  badge,
+  accent,
+  style,
+}) => (
   <div
     style={{
-      background: 'rgba(124, 58, 237, 0.92)',
+      background: accent ?? 'rgba(124, 58, 237, 0.92)',
       color: '#f8fafc',
       fontSize: 22,
       fontWeight: 700,
@@ -64,7 +68,8 @@ export const AnimatedHeading: React.FC<{
   title: string;
   subtitle: string;
   delayFrames?: number;
-}> = ({effect = 'slide-up', badge, title, subtitle, delayFrames = 4}) => {
+  theme?: ThemeSpec;
+}> = ({effect = 'slide-up', badge, title, subtitle, delayFrames = 4, theme}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const metrics = getLayoutMetrics(width, height);
@@ -98,7 +103,7 @@ export const AnimatedHeading: React.FC<{
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(90deg, #7c3aed, #06b6d4)',
+            background: `linear-gradient(90deg, ${theme?.accent ?? '#7c3aed'}, ${theme?.accentSecondary ?? '#06b6d4'})`,
             transform: `translateX(${curtainX}%)`,
             borderRadius: 6,
           }}
@@ -109,7 +114,7 @@ export const AnimatedHeading: React.FC<{
     return (
       <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start'}}>
         <CurtainBlock>
-          <BadgePill badge={badge} style={badgeStyle} />
+          <BadgePill badge={badge} accent={theme?.accent} style={badgeStyle} />
         </CurtainBlock>
         <CurtainBlock>
           <div style={computedTitleStyle}>{title}</div>
@@ -186,7 +191,7 @@ export const AnimatedHeading: React.FC<{
   return (
     <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start'}}>
       <div style={{overflow: 'hidden'}}>
-        <BadgePill badge={badge} style={{...badgeStyle, transform: `translateY(${translateY * 0.6}px)`, opacity}} />
+        <BadgePill badge={badge} accent={theme?.accent} style={{...badgeStyle, transform: `translateY(${translateY * 0.6}px)`, opacity}} />
       </div>
       <div style={{overflow: 'hidden'}}>
         <div style={{...computedTitleStyle, transform: `translateY(${translateY}px)`, opacity}}>{title}</div>
