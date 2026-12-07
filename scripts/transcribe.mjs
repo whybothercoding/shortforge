@@ -12,7 +12,9 @@ Options:
   --project <slug>      Target project in projects/<slug>/ (optional)
   --out <filename>      Output JSON filename in mediaDir (default: captions.json)
   --model <hf-repo>     Whisper model (default: mlx-community/whisper-large-v3-turbo)
-  --language <lang>     Language code (optional, e.g. en)
+  --language <lang>     Language code (optional, e.g. en, el)
+  --prompt <text>       Optional initial prompt / script text (mutually exclusive with --script)
+  --script <path>       Path to UTF-8 script file for initial prompt (mutually exclusive with --prompt)
   --trim-silence        Detect silences via ffmpeg silencedetect
   --help                Show this help
 `;
@@ -24,6 +26,8 @@ const {values} = parseArgs({
     out: {type: 'string', default: 'captions.json'},
     model: {type: 'string', default: 'mlx-community/whisper-large-v3-turbo'},
     language: {type: 'string'},
+    prompt: {type: 'string'},
+    script: {type: 'string'},
     'trim-silence': {type: 'boolean', default: false},
     help: {type: 'boolean', default: false},
   },
@@ -38,6 +42,23 @@ if (!values.input) {
   console.error('transcribe requires --input <file>\n');
   console.error(USAGE);
   process.exit(1);
+}
+
+if (values.prompt !== undefined && values.script !== undefined) {
+  console.error('Pass either --prompt or --script, not both.');
+  process.exit(1);
+}
+
+let promptText = '';
+if (values.script !== undefined) {
+  const absScript = path.resolve(values.script);
+  if (!fs.existsSync(absScript)) {
+    console.error(`Script file not found: ${absScript}`);
+    process.exit(1);
+  }
+  promptText = fs.readFileSync(absScript, 'utf8').trim();
+} else if (values.prompt !== undefined) {
+  promptText = values.prompt.trim();
 }
 
 const absInput = path.resolve(values.input);
@@ -73,6 +94,9 @@ try {
   ];
   if (values.language) {
     whisperArgs.push('--language', values.language);
+  }
+  if (promptText) {
+    whisperArgs.push('--initial-prompt', promptText);
   }
 
   const res = spawnSync('uvx', whisperArgs, {stdio: 'inherit'});
@@ -165,5 +189,5 @@ fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
 
 const silenceInfo = silences ? ` | ${silences.length} silence(s)` : '';
 console.log(
-  `TRANSCRIBE OK: ${outPath} | ${words.length} word(s) | ${payload.durationSec.toFixed(2)}s${silenceInfo}`,
+  `TRANSCRIBE OK: ${outPath} | ${words.length} word(s) | ${payload.durationSec.toFixed(2)}s | lang=${detectedLanguage ?? 'unknown'}${silenceInfo}`,
 );

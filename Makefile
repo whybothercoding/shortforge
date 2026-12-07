@@ -22,9 +22,9 @@ help:
 	@echo "  make ingest-web URL=<url> [P=<slug>] [NAME=<file>]"
 	@echo "  make ingest-youtube URL=<url> [P=<slug>] [NAME=<file>] [SECTION=<*start-end>]"
 	@echo "  make jumpcut IN=<file> [P=<slug>] [NAME=<file>] Auto-splice silences out of video"
-	@echo "  make tts TEXT=\"...\" | FILE=<path> [P=<slug>] [LANG=en] [VOICE=<wav>] [NAME=vo.wav]"
+	@echo "  make tts TEXT=\"...\" | FILE=<path> [P=<slug>] [PROVIDER=auto] [LANG=en] [VOICE=<val>] [NAME=vo.wav]"
 	@echo ""
-	@echo "Variables: P=<slug>  PRESET=9:16|16:9|1:1|4:5  IN=<file>  URL=<url>  NAME=<file>  SECTION=<*start-end>  TEXT=...  FILE=<path>  LANG=en|el  VOICE=<wav>  FLAGS=..."
+	@echo "Variables: P=<slug>  PRESET=9:16|16:9|1:1|4:5  IN=<file>  URL=<url>  NAME=<file>  SECTION=<*start-end>  TEXT=...  FILE=<path>  PROVIDER=auto|edge|mlx|elevenlabs  LANG=en|el  VOICE=<val>  FLAGS=..."
 
 doctor:
 	@missing=0; \
@@ -92,4 +92,4 @@ jumpcut:
 
 tts:
 	@test -n "$(TEXT)" -o -n "$(FILE)" || (echo "Error: TEXT=... or FILE=<path> is required" && exit 1)
-	npm run tts -- $(if $(TEXT),--text "$(TEXT)",--file "$(FILE)") $(PROJECT_FLAG) $(if $(filter command line,$(origin LANG)),--lang "$(LANG)",) $(if $(VOICE),--voice "$(VOICE)",) $(NAME_FLAG) $(FLAGS)
+	npm run tts -- $(if $(TEXT),--text "$(TEXT)",--file "$(FILE)") $(PROJECT_FLAG) $(if $(PROVIDER),--provider "$(PROVIDER)",) $(if $(filter command line,$(origin LANG)),--lang "$(LANG)",) $(if $(VOICE),--voice "$(VOICE)",) $(NAME_FLAG) $(FLAGS)

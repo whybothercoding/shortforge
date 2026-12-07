@@ -44,13 +44,13 @@ Set `"preset"` on `timeline.json` (or override with explicit `width` / `height`)
 | --- | --- |
 | `npm run new-project -- <slug> [--preset 9:16\|16:9\|1:1\|4:5]` | Scaffold `projects/<slug>/` with `media/`, `out/`, and starter `timeline.json` |
 | `npm run ingest -- <screen\|youtube\|web\|audio> [options]` | Normalize/capture media into `projects/<slug>/media/` (or `public/`) |
-| `npm run transcribe -- --input <file> [--project <slug>] [--trim-silence]` | Generate word-level `captions.json` via `mlx-whisper` |
+| `npm run transcribe -- --input <file> [--project <slug>] [--prompt "..."] [--trim-silence]` | Generate word-level `captions.json` via `mlx-whisper` (`--prompt`/`--script` guides spelling) |
 | `npm run validate [-- --project <slug>]` | Validate `timeline.json`, media paths, and hydrate `captions.src` |
 | `npm run studio [-- --project <slug>]` | Launch Remotion Studio with project `--public-dir` and `--props` |
 | `npm run render [-- --project <slug>] [--no-master] [--skip-qa]` | Render H.264 MP4, master audio to `-14 LUFS`, and run `ffprobe` + contact-sheet QA |
 | `npm run master-audio -- --video <in> --out <out> [options]` | Standalone `ffmpeg` VO cleanup, sidechain ducking, fade-out, and `-14 LUFS` pass |
 | `npm run jumpcut -- --input <video> [--project <slug>] [--dry-run]` | Auto-splice detected silences out of talking-head video |
-| `npm run tts -- --text "..." [--lang en\|el] [--voice <wav>] [--project <slug>] [--name vo.wav]` | Local English/Greek voice-cloned TTS via `mlx-audio` (`voices/default.wav` auto-used if present) |
+| `npm run tts -- --text "..." [--provider auto\|edge\|mlx\|elevenlabs] [--lang en\|el] [--voice <val>] [--project <slug>] [--name vo.wav]` | Multi-provider TTS (`auto` uses `mlx` if `--voice` file or `voices/default.wav` exists, else `edge` neural voices; optional `elevenlabs` via `ELEVENLABS_API_KEY`) |
 | `npm run typecheck` | Run `tsc --noEmit` |
 
 ## Make Shortcuts
