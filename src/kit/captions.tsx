@@ -1,8 +1,8 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {getLayoutMetrics} from './presets';
-import {FONT_STACK} from './text';
-import type {CaptionWord, CaptionsSpec} from './types';
+import {resolveTheme} from './text';
+import type {CaptionWord, CaptionsSpec, ThemeSpec} from './types';
 
 const PAUSE_BREAK_SEC = 0.55;
 const CHUNK_HOLD_SEC = 0.08;
@@ -35,12 +35,16 @@ const groupWords = (words: CaptionWord[], maxWords: number): CaptionWord[][] => 
   return chunks;
 };
 
-export const CaptionsOverlay: React.FC<{captions: CaptionsSpec}> = ({captions}) => {
+export const CaptionsOverlay: React.FC<{captions: CaptionsSpec; theme?: ThemeSpec}> = ({
+  captions,
+  theme,
+}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const words = captions.words ?? [];
   if (words.length === 0) return null;
 
+  const resolved = resolveTheme(theme);
   const metrics = getLayoutMetrics(width, height);
   const maxWords = captions.maxWordsPerLine ?? defaultMaxWords(width, height);
   const chunks = groupWords(words, maxWords);
@@ -53,7 +57,7 @@ export const CaptionsOverlay: React.FC<{captions: CaptionsSpec}> = ({captions}) 
 
   const style = captions.style ?? 'karaoke';
   const position = captions.position ?? 'bottom';
-  const highlightColor = captions.highlightColor ?? '#22d3ee';
+  const highlightColor = captions.highlightColor ?? resolved.accent;
   const fontSize = Math.round(metrics.subtitleFontSize * 1.18);
 
   const chunkStartFrame = Math.floor(activeChunk[0].startSec * fps);
@@ -98,11 +102,11 @@ export const CaptionsOverlay: React.FC<{captions: CaptionsSpec}> = ({captions}) 
             alignItems: 'center',
             gap: '8px 12px',
             padding: '12px 22px',
-            borderRadius: 18,
+            borderRadius: resolved.pillRadius,
             backgroundColor: style === 'karaoke' ? 'rgba(9, 9, 11, 0.78)' : 'rgba(9, 9, 11, 0.62)',
             border: '1px solid rgba(255, 255, 255, 0.14)',
             boxShadow: '0 12px 32px rgba(0, 0, 0, 0.45)',
-            fontFamily: FONT_STACK,
+            fontFamily: resolved.fontFamily,
             fontSize,
             fontWeight: 800,
             lineHeight: 1.25,
@@ -129,7 +133,7 @@ export const CaptionsOverlay: React.FC<{captions: CaptionsSpec}> = ({captions}) 
                   style={{
                     display: 'inline-block',
                     padding: '2px 10px',
-                    borderRadius: 10,
+                    borderRadius: resolved.pillRadius,
                     backgroundColor: isActive ? highlightColor : 'transparent',
                     color: isActive ? '#09090b' : isPast ? '#ffffff' : 'rgba(255, 255, 255, 0.72)',
                     transform: `scale(${scale})`,

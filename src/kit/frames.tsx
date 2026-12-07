@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, OffthreadVideo, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {getLayoutMetrics} from './presets';
-import {AnimatedHeading, FONT_STACK, resolveTheme} from './text';
+import {AnimatedHeading, resolveTheme} from './text';
 import type {CalloutSpec, KenBurnsSpec, TextEffect, ThemeSpec} from './types';
 
 export const ScreenScene: React.FC<{
@@ -80,7 +80,7 @@ export const ScreenScene: React.FC<{
             top: `${callout.y}%`,
             width: `${callout.width}%`,
             height: `${callout.height}%`,
-            borderRadius: 14,
+            borderRadius: resolved.pillRadius,
             border: `3px solid ${color}`,
             boxShadow: `0 0 ${16 + pulse * 14}px ${color}, inset 0 0 12px rgba(255,255,255,0.14)`,
             opacity: activeOpacity,
@@ -96,11 +96,11 @@ export const ScreenScene: React.FC<{
                 bottom: 'calc(100% + 10px)',
                 backgroundColor: color,
                 color: '#09090b',
-                fontFamily: FONT_STACK,
+                fontFamily: resolved.fontFamily,
                 fontSize: Math.max(14, metrics.badgeFontSize - 2),
                 fontWeight: 700,
                 padding: '4px 12px',
-                borderRadius: 999,
+                borderRadius: resolved.badgeRadius,
                 whiteSpace: 'nowrap',
                 boxShadow: '0 6px 18px rgba(0,0,0,0.45)',
               }}
@@ -197,10 +197,10 @@ export const ReadmeScene: React.FC<{
         style={{
           width: '100%',
           height: '100%',
-          borderRadius: 28,
+          borderRadius: resolved.cardRadius,
           overflow: 'hidden',
-          border: '2px solid rgba(255,255,255,0.16)',
-          boxShadow: '0 28px 70px rgba(0,0,0,0.65)',
+          border: resolved.cardBorder,
+          boxShadow: resolved.cardShadow,
           backgroundColor: '#ffffff',
           display: 'flex',
           flexDirection: 'column',
@@ -222,7 +222,7 @@ export const ReadmeScene: React.FC<{
           <span style={{width: 12, height: 12, borderRadius: 6, backgroundColor: '#ef4444'}} />
           <span style={{width: 12, height: 12, borderRadius: 6, backgroundColor: '#f59e0b'}} />
           <span style={{width: 12, height: 12, borderRadius: 6, backgroundColor: '#10b981'}} />
-          <span style={{marginLeft: 14, fontFamily: FONT_STACK, fontSize: 20, color: '#a1a1aa', fontWeight: 500}}>
+          <span style={{marginLeft: 14, fontFamily: resolved.fontFamily, fontSize: 20, color: '#a1a1aa', fontWeight: 500}}>
             {url ?? 'preview'}
           </span>
         </div>
@@ -298,10 +298,10 @@ export const YoutubeScene: React.FC<{
           style={{
             width: metrics.youtubeCardWidth,
             aspectRatio: '16 / 9',
-            borderRadius: 24,
+            borderRadius: resolved.cardRadius,
             overflow: 'hidden',
-            border: '2px solid rgba(255,255,255,0.22)',
-            boxShadow: '0 24px 64px rgba(0,0,0,0.72)',
+            border: resolved.cardBorder,
+            boxShadow: resolved.cardShadow,
             transform: `scale(${cardScale})`,
           }}
         >

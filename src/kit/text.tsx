@@ -16,11 +16,71 @@ export interface ResolvedTheme {
   accent: string;
   accentSecondary: string;
   scrim: 'dark' | 'light' | 'none';
+  fontFamily: string;
+  displayFontFamily: string;
+  cardRadius: number;
+  badgeRadius: number;
+  pillRadius: number;
+  cardBorder: string;
+  cardShadow: string;
 }
+
+const resolveRadii = (
+  radius: ThemeSpec['radius'],
+): {cardRadius: number; badgeRadius: number; pillRadius: number} => {
+  if (typeof radius === 'number') {
+    const n = Math.max(0, radius);
+    return {
+      cardRadius: n,
+      badgeRadius: Math.round(n * 0.5),
+      pillRadius: Math.round(n * 0.6),
+    };
+  }
+  switch (radius) {
+    case 'sharp':
+      return {cardRadius: 0, badgeRadius: 2, pillRadius: 4};
+    case 'subtle':
+      return {cardRadius: 10, badgeRadius: 6, pillRadius: 8};
+    case 'pill':
+      return {cardRadius: 32, badgeRadius: 999, pillRadius: 999};
+    case 'rounded':
+    default:
+      return {cardRadius: 24, badgeRadius: 999, pillRadius: 14};
+  }
+};
+
+const resolveBorderAndShadow = (
+  borderStyle: ThemeSpec['borderStyle'],
+  borderColor: string | undefined,
+  isLight: boolean,
+): {cardBorder: string; cardShadow: string} => {
+  switch (borderStyle) {
+    case 'crisp':
+      return {
+        cardBorder: `2px solid ${borderColor ?? (isLight ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.85)')}`,
+        cardShadow: isLight ? '4px 4px 0 rgba(15, 23, 42, 0.18)' : '4px 4px 0 rgba(0, 0, 0, 0.45)',
+      };
+    case 'none':
+      return {
+        cardBorder: 'none',
+        cardShadow: 'none',
+      };
+    case 'subtle':
+    default:
+      return {
+        cardBorder: `1.5px solid ${borderColor ?? (isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.16)')}`,
+        cardShadow: isLight ? '0 24px 60px rgba(15, 23, 42, 0.12)' : '0 24px 60px rgba(0, 0, 0, 0.55)',
+      };
+  }
+};
 
 export const resolveTheme = (theme?: ThemeSpec): ResolvedTheme => {
   const mode = theme?.mode ?? 'dark';
   const isLight = mode === 'light';
+  const fontFamily = theme?.fontFamily ?? FONT_STACK;
+  const displayFontFamily = theme?.displayFontFamily ?? fontFamily;
+  const {cardRadius, badgeRadius, pillRadius} = resolveRadii(theme?.radius);
+  const {cardBorder, cardShadow} = resolveBorderAndShadow(theme?.borderStyle, theme?.borderColor, isLight);
   return {
     mode,
     background: theme?.background ?? (isLight ? '#f8fafc' : '#09090b'),
@@ -31,6 +91,13 @@ export const resolveTheme = (theme?: ThemeSpec): ResolvedTheme => {
     accent: theme?.accent ?? (isLight ? '#2563eb' : '#7c3aed'),
     accentSecondary: theme?.accentSecondary ?? (isLight ? '#0ea5e9' : '#06b6d4'),
     scrim: theme?.scrim ?? (isLight ? 'light' : 'dark'),
+    fontFamily,
+    displayFontFamily,
+    cardRadius,
+    badgeRadius,
+    pillRadius,
+    cardBorder,
+    cardShadow,
   };
 };
 
@@ -97,6 +164,7 @@ export const AnimatedHeading: React.FC<{
   const subShadow = resolved.mode === 'light' ? 'none' : '0 4px 18px rgba(0,0,0,0.65)';
 
   const computedTitleStyle: React.CSSProperties = {
+    fontFamily: resolved.displayFontFamily,
     color: resolved.ink,
     fontSize: metrics.titleFontSize,
     fontWeight: 800,
@@ -114,6 +182,7 @@ export const AnimatedHeading: React.FC<{
   const badgeStyle: React.CSSProperties = {
     fontSize: metrics.badgeFontSize,
     padding: `${Math.round(metrics.badgeFontSize * 0.45)}px ${Math.round(metrics.badgeFontSize * 0.82)}px`,
+    borderRadius: resolved.badgeRadius,
   };
   const localFrame = Math.max(0, frame - delayFrames);
 
@@ -135,14 +204,14 @@ export const AnimatedHeading: React.FC<{
             inset: 0,
             background: `linear-gradient(90deg, ${resolved.accent}, ${resolved.accentSecondary})`,
             transform: `translateX(${curtainX}%)`,
-            borderRadius: 6,
+            borderRadius: Math.min(6, resolved.badgeRadius),
           }}
         />
       </div>
     );
 
     return (
-      <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start'}}>
+      <div style={{fontFamily: resolved.fontFamily, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start'}}>
         {hasBadge && (
           <CurtainBlock>
             <BadgePill badge={badge!} accent={resolved.accent} style={badgeStyle} />
@@ -173,7 +242,7 @@ export const AnimatedHeading: React.FC<{
     });
 
     return (
-      <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start', opacity}}>
+      <div style={{fontFamily: resolved.fontFamily, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start', opacity}}>
         {hasBadge && <BadgePill badge={badge!} accent={resolved.accent} style={badgeStyle} />}
         {hasTitle && (
           <div style={{...computedTitleStyle, fontVariantNumeric: 'tabular-nums'}}>
@@ -196,7 +265,7 @@ export const AnimatedHeading: React.FC<{
     });
 
     return (
-      <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start', opacity}}>
+      <div style={{fontFamily: resolved.fontFamily, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start', opacity}}>
         {hasBadge && <BadgePill badge={badge!} accent={resolved.accent} style={badgeStyle} />}
         {hasTitle && (
           <div style={{position: 'relative', transform: `translateX(${jitterX}px)`}}>
@@ -232,7 +301,7 @@ export const AnimatedHeading: React.FC<{
     });
 
     return (
-      <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start'}}>
+      <div style={{fontFamily: resolved.fontFamily, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start'}}>
         {hasBadge && (
           <div style={{opacity: badgeReveal, transform: `scale(${interpolate(badgeReveal, [0, 1], [0.85, 1])})`}}>
             <BadgePill badge={badge!} accent={resolved.accent} style={badgeStyle} />
@@ -286,7 +355,7 @@ export const AnimatedHeading: React.FC<{
     });
 
     return (
-      <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start'}}>
+      <div style={{fontFamily: resolved.fontFamily, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start'}}>
         {hasBadge && <BadgePill badge={badge!} accent={resolved.accent} style={badgeStyle} />}
         {hasTitle && (
           <div style={{...computedTitleStyle, display: 'flex', alignItems: 'center'}}>
@@ -319,7 +388,7 @@ export const AnimatedHeading: React.FC<{
   const opacity = interpolate(reveal, [0, 0.35, 1], [0, 1, 1]);
 
   return (
-    <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start'}}>
+    <div style={{fontFamily: resolved.fontFamily, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start'}}>
       {hasBadge && (
         <div style={{overflow: 'hidden'}}>
           <BadgePill badge={badge!} accent={resolved.accent} style={{...badgeStyle, transform: `translateY(${translateY * 0.6}px)`, opacity}} />

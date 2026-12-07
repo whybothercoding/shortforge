@@ -199,6 +199,18 @@ export interface CaptionsSpec {
   highlightColor?: string;
 }
 
+export type RadiusPreset = 'sharp' | 'subtle' | 'rounded' | 'pill';
+export type BorderStyle = 'subtle' | 'crisp' | 'none';
+export type LogoPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+
+export interface BrandLogoSpec {
+  src: string;
+  position?: LogoPosition;
+  width?: number;
+  opacity?: number;
+  hideOnOutro?: boolean;
+}
+
 export interface ThemeSpec {
   mode?: 'dark' | 'light';
   accent?: string;
@@ -209,6 +221,12 @@ export interface ThemeSpec {
   ink?: string;
   mutedInk?: string;
   scrim?: 'dark' | 'light' | 'none';
+  fontFamily?: string;
+  displayFontFamily?: string;
+  fontUrl?: string;
+  radius?: RadiusPreset | number;
+  borderStyle?: BorderStyle;
+  borderColor?: string;
 }
 
 export interface TimelineSpec {
@@ -217,6 +235,7 @@ export interface TimelineSpec {
   width?: number;
   height?: number;
   theme?: ThemeSpec;
+  brandLogo?: BrandLogoSpec;
   audio?: {
     src: string;
     volume: number;

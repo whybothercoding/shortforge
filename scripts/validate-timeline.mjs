@@ -35,6 +35,9 @@ const VALID_TRANSITIONS = new Set([
 ]);
 const VALID_THEME_MODES = new Set(['dark', 'light']);
 const VALID_SCRIMS = new Set(['dark', 'light', 'none']);
+const VALID_RADIUS_PRESETS = new Set(['sharp', 'subtle', 'rounded', 'pill']);
+const VALID_BORDER_STYLES = new Set(['subtle', 'crisp', 'none']);
+const VALID_LOGO_POSITIONS = new Set(['top-left', 'top-right', 'bottom-left', 'bottom-right']);
 const VALID_OVERLAY_POSITIONS = new Set(['top', 'center', 'bottom']);
 const VALID_FACE_BUBBLE_POSITIONS = new Set(['top-left', 'top-right', 'bottom-left', 'bottom-right', 'hidden']);
 const VALID_FACE_BUBBLE_SHAPES = new Set(['circle', 'rounded']);
@@ -86,6 +89,48 @@ export function validateTimeline(timelinePath, mediaDir) {
       }
       if (t.scrim !== undefined && !VALID_SCRIMS.has(t.scrim)) {
         errors.push(`timeline.theme.scrim "${t.scrim}" must be "dark", "light", or "none"`);
+      }
+      if (t.radius !== undefined) {
+        const validPreset = typeof t.radius === 'string' && VALID_RADIUS_PRESETS.has(t.radius);
+        const validNumber = typeof t.radius === 'number' && Number.isFinite(t.radius) && t.radius >= 0;
+        if (!validPreset && !validNumber) {
+          errors.push(
+            'timeline.theme.radius must be "sharp", "subtle", "rounded", "pill", or a non-negative number',
+          );
+        }
+      }
+      if (t.borderStyle !== undefined && !VALID_BORDER_STYLES.has(t.borderStyle)) {
+        errors.push(`timeline.theme.borderStyle "${t.borderStyle}" must be "subtle", "crisp", or "none"`);
+      }
+    }
+  }
+
+  if (timeline.brandLogo !== undefined) {
+    const bl = timeline.brandLogo;
+    if (!bl || typeof bl !== 'object' || Array.isArray(bl)) {
+      errors.push('timeline.brandLogo must be an object');
+    } else {
+      if (typeof bl.src !== 'string' || bl.src.trim() === '') {
+        errors.push('timeline.brandLogo.src must be a non-empty string');
+      } else {
+        const logoPath = path.join(mediaDir, bl.src);
+        if (!fs.existsSync(logoPath)) {
+          errors.push(`Brand logo file not found: ${logoPath}`);
+        }
+      }
+      if (bl.position !== undefined && !VALID_LOGO_POSITIONS.has(bl.position)) {
+        errors.push(
+          `timeline.brandLogo.position "${bl.position}" must be "top-left", "top-right", "bottom-left", or "bottom-right"`,
+        );
+      }
+      if (bl.width !== undefined && (typeof bl.width !== 'number' || !Number.isFinite(bl.width) || bl.width <= 0)) {
+        errors.push('timeline.brandLogo.width must be a positive number');
+      }
+      if (
+        bl.opacity !== undefined &&
+        (typeof bl.opacity !== 'number' || !Number.isFinite(bl.opacity) || bl.opacity < 0 || bl.opacity > 1)
+      ) {
+        errors.push('timeline.brandLogo.opacity must be a number between 0 and 1');
       }
     }
   }

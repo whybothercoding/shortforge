@@ -1,8 +1,8 @@
 import React from 'react';
-import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {getLayoutMetrics} from './presets';
-import {FONT_STACK, resolveTheme} from './text';
-import type {OverlaySpec, ThemeSpec} from './types';
+import {resolveTheme} from './text';
+import type {BrandLogoSpec, OverlaySpec, SceneSpec, ThemeSpec} from './types';
 
 export const SceneOverlay: React.FC<{
   overlay: OverlaySpec;
@@ -41,11 +41,6 @@ export const SceneOverlay: React.FC<{
   const pos = overlay.position ?? 'top';
   const translateY = interpolate(pop, [0, 1], [18, 0]);
   const scale = interpolate(pop, [0, 1], [0.94, 1]);
-  const borderCol = resolved.mode === 'light' ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.16)';
-  const shadow =
-    resolved.mode === 'light'
-      ? '0 20px 50px rgba(15, 23, 42, 0.14)'
-      : '0 20px 50px rgba(0, 0, 0, 0.55)';
 
   const positionStyle: React.CSSProperties =
     pos === 'top'
@@ -64,11 +59,11 @@ export const SceneOverlay: React.FC<{
       <div
         style={{
           backgroundColor: resolved.surface,
-          border: `1.5px solid ${borderCol}`,
+          border: resolved.cardBorder,
           borderLeft: `6px solid ${resolved.accent}`,
-          borderRadius: 20,
+          borderRadius: resolved.cardRadius,
           padding: '22px 26px',
-          boxShadow: shadow,
+          boxShadow: resolved.cardShadow,
           maxWidth: metrics.isLandscape ? 580 : '100%',
         }}
       >
@@ -102,10 +97,10 @@ export const SceneOverlay: React.FC<{
       <div
         style={{
           backgroundColor: resolved.surface,
-          border: `1.5px solid ${borderCol}`,
-          borderRadius: 22,
+          border: resolved.cardBorder,
+          borderRadius: resolved.cardRadius,
           padding: '20px 24px',
-          boxShadow: shadow,
+          boxShadow: resolved.cardShadow,
           maxWidth: metrics.isLandscape ? 580 : '100%',
           display: 'flex',
           flexDirection: 'column',
@@ -165,10 +160,10 @@ export const SceneOverlay: React.FC<{
               key={`${item.app}-${item.title}-${idx}`}
               style={{
                 backgroundColor: resolved.surface,
-                border: `1.5px solid ${borderCol}`,
-                borderRadius: 18,
+                border: resolved.cardBorder,
+                borderRadius: resolved.cardRadius,
                 padding: '16px 20px',
-                boxShadow: shadow,
+                boxShadow: resolved.cardShadow,
                 opacity: itemOp,
                 transform: `translateY(${itemY}px) scale(${itemScale})`,
                 display: 'flex',
@@ -204,7 +199,7 @@ export const SceneOverlay: React.FC<{
   }
 
   return (
-    <AbsoluteFill style={{pointerEvents: 'none', fontFamily: FONT_STACK}}>
+    <AbsoluteFill style={{pointerEvents: 'none', fontFamily: resolved.fontFamily}}>
       <div
         style={{
           position: 'absolute',
@@ -219,6 +214,77 @@ export const SceneOverlay: React.FC<{
       >
         {content}
       </div>
+    </AbsoluteFill>
+  );
+};
+
+export const BrandLogoOverlay: React.FC<{
+  brandLogo: BrandLogoSpec;
+  scenes: SceneSpec[];
+}> = ({brandLogo, scenes}) => {
+  const frame = useCurrentFrame();
+  const {width, height} = useVideoConfig();
+
+  if (scenes.length === 0) {
+    return null;
+  }
+
+  const metrics = getLayoutMetrics(width, height);
+  const position = brandLogo.position ?? 'top-left';
+  const logoWidth = brandLogo.width ?? (metrics.isLandscape ? 140 : 120);
+  const baseOpacity = brandLogo.opacity ?? 0.9;
+  const marginX = metrics.padX;
+  const marginTop = metrics.isLandscape ? 48 : 88;
+  const marginBottom = metrics.headingBottom;
+
+  let cursor = 0;
+  let activeScene = scenes[0];
+  let activeStart = 0;
+  for (const scene of scenes) {
+    if (cursor <= frame) {
+      activeScene = scene;
+      activeStart = cursor;
+    } else {
+      break;
+    }
+    cursor += scene.durationFrames - (scene.transitionAfter?.durationFrames ?? 0);
+  }
+
+  let fade = 1;
+  if (brandLogo.hideOnOutro && activeScene.type === 'outro') {
+    fade = interpolate(frame, [activeStart, activeStart + 10], [1, 0], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+  }
+
+  const finalOpacity = baseOpacity * fade;
+  if (finalOpacity <= 0) {
+    return null;
+  }
+
+  const posStyle: React.CSSProperties =
+    position === 'top-right'
+      ? {top: marginTop, right: marginX}
+      : position === 'bottom-left'
+        ? {bottom: marginBottom, left: marginX}
+        : position === 'bottom-right'
+          ? {bottom: marginBottom, right: marginX}
+          : {top: marginTop, left: marginX};
+
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      <Img
+        src={staticFile(brandLogo.src)}
+        style={{
+          position: 'absolute',
+          ...posStyle,
+          width: logoWidth,
+          height: 'auto',
+          opacity: finalOpacity,
+          pointerEvents: 'none',
+        }}
+      />
     </AbsoluteFill>
   );
 };

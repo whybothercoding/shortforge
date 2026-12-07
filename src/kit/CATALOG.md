@@ -53,7 +53,13 @@ Rendered inside any scene with spring entrance (`startFrame?`, default `10`) and
 ## Audio & Captions (`TimelineSpec`)
 - `audio?: { src, volume, fadeOutSec? }` — optional background music track (`fadeOutSec` defaults to `1.2`s during mastering)
 - `voiceover?: { src, volume? }` — optional voiceover track (cleaned & sidechain-ducks music during mastering to `-14 LUFS`)
-- `captions?: { src?, words?, style?, position?, maxWordsPerLine?, highlightColor? }` — deterministic word-synced overlay (`style`: `'karaoke' | 'pill'`, `position`: `'bottom' | 'center'`).
+- `captions?: { src?, words?, style?, position?, maxWordsPerLine?, highlightColor? }` — deterministic word-synced overlay (`style`: `'karaoke' | 'pill'`, `position`: `'bottom' | 'center'`). Inherits `theme.fontFamily`, `theme.radius` (`pillRadius`), and `theme.accent` (when `highlightColor` is omitted).
+
+## Brand Logo Overlay (`brandLogo`)
+- `brandLogo?: { src, position?, width?, opacity?, hideOnOutro? }` — persistent composition-level corner `<Img>` anchored to `position` (`'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'`, default `'top-left'`), `width` (default `140` landscape / `120` portrait), `opacity` (default `0.9`), and optional `hideOnOutro` fade-out when an `outro` scene is active.
 
 ## Theme (`theme`)
-- `theme?: { mode?, accent?, accentSecondary?, background?, surface?, surfaceGlow?, ink?, mutedInk?, scrim? }` — supports `'dark'` (default) and `'light'` modes across all scenes, headings, transitions, and overlays.
+- `theme?: { mode?, accent?, accentSecondary?, background?, surface?, surfaceGlow?, ink?, mutedInk?, scrim?, fontFamily?, displayFontFamily?, fontUrl?, radius?, borderStyle?, borderColor? }` — supports `'dark'` (default) and `'light'` modes plus full brand identity tokens across all scenes, headings, transitions, captions, and overlays:
+  - `fontFamily` / `displayFontFamily` / `fontUrl` — body UI font stack, heading/kinetic/KPI display stack (defaults to `fontFamily`), and optional stylesheet URL injected once at composition level.
+  - `radius` — `'sharp' | 'subtle' | 'rounded' | 'pill'` or non-negative number (derives `cardRadius`, `badgeRadius`, `pillRadius`).
+  - `borderStyle` / `borderColor` — `'subtle'` (default soft 1.5px border + drop shadow), `'crisp'` (2px solid border + sharp offset shadow), or `'none'`.

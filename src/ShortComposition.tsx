@@ -5,7 +5,7 @@ import type {TimelineSpec} from './kit/types';
 import {CaptionsOverlay} from './kit/captions';
 import {FaceBubbleOverlay} from './kit/face-bubble';
 import {KenBurnsScene, OutroScene, ReadmeScene, ScreenScene, YoutubeScene} from './kit/frames';
-import {SceneOverlay} from './kit/overlays';
+import {BrandLogoOverlay, SceneOverlay} from './kit/overlays';
 import {
   BulletPanelScene,
   KineticTypeScene,
@@ -22,6 +22,9 @@ export type ShortCompositionProps = {
 export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) => {
   return (
     <>
+      {timeline.theme?.fontUrl ? (
+        <style>{`@import url('${timeline.theme.fontUrl}');`}</style>
+      ) : null}
       {timeline.audio?.src && <Audio src={staticFile(timeline.audio.src)} volume={timeline.audio.volume} />}
       {timeline.voiceover?.src && (
         <Audio src={staticFile(timeline.voiceover.src)} volume={timeline.voiceover.volume ?? 1} />
@@ -195,7 +198,12 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
       {timeline.faceBubble?.src ? (
         <FaceBubbleOverlay faceBubble={timeline.faceBubble} scenes={timeline.scenes} />
       ) : null}
-      {timeline.captions?.words?.length ? <CaptionsOverlay captions={timeline.captions} /> : null}
+      {timeline.brandLogo?.src ? (
+        <BrandLogoOverlay brandLogo={timeline.brandLogo} scenes={timeline.scenes} />
+      ) : null}
+      {timeline.captions?.words?.length ? (
+        <CaptionsOverlay captions={timeline.captions} theme={timeline.theme} />
+      ) : null}
     </>
   );
 };

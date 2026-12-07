@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, OffthreadVideo, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {getLayoutMetrics} from './presets';
-import {AnimatedHeading, FONT_STACK, resolveTheme} from './text';
+import {AnimatedHeading, resolveTheme} from './text';
 import type {
   BulletItem,
   KineticSpec,
@@ -54,7 +54,7 @@ export const KineticTypeScene: React.FC<{
             backgroundColor: resolved.accent,
             color: '#ffffff',
             padding: '2px 18px',
-            borderRadius: 16,
+            borderRadius: resolved.pillRadius,
             margin: '0 4px',
           }}
         >
@@ -87,7 +87,7 @@ export const KineticTypeScene: React.FC<{
           justifyContent: 'center',
           alignItems: isCenter ? 'center' : 'flex-start',
           padding: `0 ${metrics.padX}px`,
-          fontFamily: FONT_STACK,
+          fontFamily: resolved.fontFamily,
         }}
       >
         <div
@@ -119,7 +119,7 @@ export const KineticTypeScene: React.FC<{
             style={{
               width: `${Math.round(ruleProgress * 120)}px`,
               height: 5,
-              borderRadius: 999,
+              borderRadius: Math.min(999, resolved.badgeRadius),
               background: `linear-gradient(90deg, ${resolved.accent}, ${resolved.accentSecondary})`,
             }}
           />
@@ -136,6 +136,7 @@ export const KineticTypeScene: React.FC<{
               <div
                 key={`${line}-${idx}`}
                 style={{
+                  fontFamily: resolved.displayFontFamily,
                   fontSize: lineFontSize,
                   fontWeight: 900,
                   lineHeight: 1.06,
@@ -178,7 +179,6 @@ export const BulletPanelScene: React.FC<{
     fps,
     config: {damping: 18, stiffness: 150, mass: 0.8},
   });
-  const borderCol = resolved.mode === 'light' ? 'rgba(15, 23, 42, 0.10)' : 'rgba(255, 255, 255, 0.12)';
   const items = bullets.slice(0, 5);
 
   return (
@@ -186,7 +186,7 @@ export const BulletPanelScene: React.FC<{
       style={{
         background: `radial-gradient(circle at 80% 15%, ${resolved.surfaceGlow} 0%, ${resolved.background} 65%)`,
         overflow: 'hidden',
-        fontFamily: FONT_STACK,
+        fontFamily: resolved.fontFamily,
       }}
     >
       {src && (
@@ -207,12 +207,9 @@ export const BulletPanelScene: React.FC<{
             width: '100%',
             maxWidth: metrics.isLandscape ? 1280 : '100%',
             backgroundColor: resolved.surface,
-            borderRadius: 28,
-            border: `1.5px solid ${borderCol}`,
-            boxShadow:
-              resolved.mode === 'light'
-                ? '0 24px 60px rgba(15, 23, 42, 0.10)'
-                : '0 24px 60px rgba(0, 0, 0, 0.55)',
+            borderRadius: resolved.cardRadius,
+            border: resolved.cardBorder,
+            boxShadow: resolved.cardShadow,
             padding: metrics.isLandscape ? '42px 48px' : '36px 34px',
             display: 'flex',
             flexDirection: 'column',
@@ -246,7 +243,7 @@ export const BulletPanelScene: React.FC<{
                     flexShrink: 0,
                     width: 42,
                     height: 42,
-                    borderRadius: 12,
+                    borderRadius: Math.min(12, Math.round(resolved.cardRadius * 0.5)),
                     backgroundColor: resolved.accent,
                     color: '#ffffff',
                     display: 'flex',
@@ -341,7 +338,7 @@ export const SplitScreenScene: React.FC<{
         : 'linear-gradient(180deg, rgba(9,9,11,0) 58%, rgba(9,9,11,0.86) 100%)';
 
   return (
-    <AbsoluteFill style={{backgroundColor: resolved.background, overflow: 'hidden', fontFamily: FONT_STACK}}>
+    <AbsoluteFill style={{backgroundColor: resolved.background, overflow: 'hidden', fontFamily: resolved.fontFamily}}>
       <AbsoluteFill
         style={{
           display: 'flex',
@@ -363,8 +360,8 @@ export const SplitScreenScene: React.FC<{
                   fontSize: metrics.badgeFontSize,
                   fontWeight: 700,
                   padding: '8px 18px',
-                  borderRadius: 999,
-                  boxShadow: '0 8px 24px rgba(0,0,0,0.22)',
+                  borderRadius: resolved.badgeRadius,
+                  boxShadow: resolved.cardShadow === 'none' ? 'none' : '0 8px 24px rgba(0,0,0,0.22)',
                 }}
               >
                 {panel.label}
@@ -423,7 +420,6 @@ export const MetricCardScene: React.FC<{
   const {fps, width, height} = useVideoConfig();
   const metrics = getLayoutMetrics(width, height);
   const resolved = resolveTheme(theme);
-  const borderCol = resolved.mode === 'light' ? 'rgba(15, 23, 42, 0.10)' : 'rgba(255, 255, 255, 0.14)';
   const cardSpring = spring({
     frame,
     fps,
@@ -448,6 +444,7 @@ export const MetricCardScene: React.FC<{
       <div style={{display: 'flex', flexDirection: 'column', gap: 18, alignItems: 'flex-start', width: '100%'}}>
         <div
           style={{
+            fontFamily: resolved.displayFontFamily,
             fontSize: metrics.isLandscape ? 128 : 112,
             fontWeight: 900,
             lineHeight: 1,
@@ -465,7 +462,7 @@ export const MetricCardScene: React.FC<{
           style={{
             width: '100%',
             height: 10,
-            borderRadius: 999,
+            borderRadius: resolved.pillRadius,
             backgroundColor: resolved.mode === 'light' ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.1)',
             overflow: 'hidden',
           }}
@@ -474,7 +471,7 @@ export const MetricCardScene: React.FC<{
             style={{
               width: `${Math.round(t * 100)}%`,
               height: '100%',
-              borderRadius: 999,
+              borderRadius: resolved.pillRadius,
               background: `linear-gradient(90deg, ${resolved.accent}, ${resolved.accentSecondary})`,
             }}
           />
@@ -492,7 +489,7 @@ export const MetricCardScene: React.FC<{
                 fontSize: metrics.badgeFontSize,
                 fontWeight: 700,
                 padding: '6px 16px',
-                borderRadius: 999,
+                borderRadius: resolved.badgeRadius,
               }}
             >
               {metric.delta}
@@ -530,6 +527,7 @@ export const MetricCardScene: React.FC<{
         </div>
         <div
           style={{
+            fontFamily: resolved.displayFontFamily,
             fontSize: metrics.isLandscape ? 42 : 38,
             fontWeight: 700,
             lineHeight: 1.28,
@@ -551,7 +549,7 @@ export const MetricCardScene: React.FC<{
       style={{
         background: `radial-gradient(circle at 30% 25%, ${resolved.surfaceGlow} 0%, ${resolved.background} 68%)`,
         overflow: 'hidden',
-        fontFamily: FONT_STACK,
+        fontFamily: resolved.fontFamily,
       }}
     >
       <AbsoluteFill
@@ -566,12 +564,9 @@ export const MetricCardScene: React.FC<{
             width: '100%',
             maxWidth: metrics.isLandscape ? 1240 : '100%',
             backgroundColor: resolved.surface,
-            borderRadius: 32,
-            border: `1.5px solid ${borderCol}`,
-            boxShadow:
-              resolved.mode === 'light'
-                ? '0 24px 64px rgba(15, 23, 42, 0.10)'
-                : '0 24px 64px rgba(0, 0, 0, 0.55)',
+            borderRadius: resolved.cardRadius,
+            border: resolved.cardBorder,
+            boxShadow: resolved.cardShadow,
             padding: metrics.isLandscape ? '54px 60px' : '44px 38px',
             transform: `scale(${interpolate(cardSpring, [0, 1], [0.94, 1])})`,
             opacity: Math.max(0, Math.min(1, cardSpring)),
