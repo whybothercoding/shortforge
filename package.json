@@ -6,7 +6,9 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "typecheck": "tsc --noEmit",
-    "render": "remotion render src/index.ts ShortVideo out/test-short.mp4 --codec=h264 --crf=18 --browser-executable=\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\""
+    "render": "node scripts/render.mjs",
+    "validate": "node scripts/validate-timeline.mjs",
+    "new-project": "node scripts/new-project.mjs"
   },
   "keywords": [],
   "type": "module",
