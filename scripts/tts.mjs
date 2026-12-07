@@ -2,16 +2,12 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
-import {resolveProject} from './lib/project.mjs';
+import {REPO_ROOT, resolveProject} from './lib/project.mjs';
 
 const DEFAULT_MODEL = 'mlx-community/chatterbox-multilingual-v3';
 const DEFAULT_ELEVENLABS_VOICE = 'JBFqnCBsd6RMkjVDRZzb';
 const VALID_PROVIDERS = new Set(['auto', 'edge', 'mlx', 'elevenlabs']);
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const REPO_ROOT = path.resolve(__dirname, '..');
 
 function printHelp() {
   console.log(`Usage: node scripts/tts.mjs [options]
@@ -111,7 +107,9 @@ async function main() {
   const outName = (values.name ?? 'vo.wav').trim() || 'vo.wav';
   const project = resolveProject(values.project);
 
-  const defaultVoiceFile = path.join(REPO_ROOT, 'voices', 'default.wav');
+  const projectVoiceFile = path.join(project.dir, 'voices', 'default.wav');
+  const repoVoiceFile = path.join(REPO_ROOT, 'voices', 'default.wav');
+  const defaultVoiceFile = fs.existsSync(projectVoiceFile) ? projectVoiceFile : repoVoiceFile;
   const voiceAsLocalFile =
     values.voice !== undefined && fs.existsSync(path.resolve(values.voice))
       ? path.resolve(values.voice)

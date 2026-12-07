@@ -1,8 +1,11 @@
 {
   "name": "shortforge",
   "version": "1.0.0",
-  "description": "",
+  "description": "Local, agent-driven video production kit and CLI built on Remotion, ffmpeg, yt-dlp, playwright-cli, mlx-whisper, and mlx-audio",
   "main": "index.js",
+  "bin": {
+    "shortforge": "./bin/shortforge.mjs"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "typecheck": "tsc --noEmit",
@@ -16,7 +19,17 @@
     "jumpcut": "node scripts/jumpcut.mjs",
     "tts": "node scripts/tts.mjs"
   },
-  "keywords": [],
+  "keywords": [
+    "remotion",
+    "video",
+    "ffmpeg",
+    "cli",
+    "motion-graphics",
+    "ai-agents",
+    "tts",
+    "whisper"
+  ],
+  "repository": "https://github.com/whybothercoding/shortforge",
   "type": "module",
   "dependencies": {
     "@remotion/cli": "^4.0.548",

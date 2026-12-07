@@ -464,8 +464,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   const {values} = parseArgs({
     options: {
       project: {type: 'string'},
+      help: {type: 'boolean', short: 'h', default: false},
     },
   });
+
+  if (values.help) {
+    console.log(`Usage: shortforge validate [options]
+
+Options:
+  --project <slug>  Target project in projects/<slug>/ (optional)
+  -h, --help        Show this help`);
+    process.exit(0);
+  }
 
   const project = resolveProject(values.project);
   const result = validateTimeline(project.timelinePath, project.mediaDir);

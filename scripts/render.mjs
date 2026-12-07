@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
-import {CHROME_EXECUTABLE, resolveDimensions, resolveProject} from './lib/project.mjs';
+import {CHROME_EXECUTABLE, REMOTION_BIN, REPO_ROOT, resolveDimensions, resolveProject} from './lib/project.mjs';
 import {masterAudio, measureLoudness} from './master-audio.mjs';
 import {validateTimeline} from './validate-timeline.mjs';
 
@@ -14,11 +14,25 @@ const {values} = parseArgs({
     crf: {type: 'string', default: '18'},
     'skip-qa': {type: 'boolean', default: false},
     'no-master': {type: 'boolean', default: false},
+    help: {type: 'boolean', short: 'h', default: false},
   },
 });
 
+if (values.help) {
+  console.log(`Usage: shortforge render [options]
+
+Options:
+  --project <slug>  Target project in projects/<slug>/ (optional)
+  --out <path>      Output MP4 path (default: out/<slug>.mp4)
+  --crf <n>         H.264 CRF quality (default: 18)
+  --no-master       Skip ffmpeg audio mastering pass
+  --skip-qa         Skip ffprobe and contact-sheet QA checks
+  -h, --help        Show this help`);
+  process.exit(0);
+}
+
 const project = resolveProject(values.project);
-const outFile = values.out ?? project.defaultOutFile;
+const outFile = values.out ? path.resolve(values.out) : project.defaultOutFile;
 
 const validation = validateTimeline(project.timelinePath, project.mediaDir);
 if (!validation.ok) {
@@ -43,7 +57,6 @@ const rawRenderOut = shouldMaster
 
 try {
   const renderArgs = [
-    'remotion',
     'render',
     'src/index.ts',
     'ShortVideo',
@@ -55,7 +68,7 @@ try {
     `--browser-executable=${CHROME_EXECUTABLE}`,
   ];
 
-  const renderRes = spawnSync('npx', renderArgs, {stdio: 'inherit'});
+  const renderRes = spawnSync(REMOTION_BIN, renderArgs, {cwd: REPO_ROOT, stdio: 'inherit'});
   if (renderRes.status !== 0) {
     process.exit(renderRes.status ?? 1);
   }

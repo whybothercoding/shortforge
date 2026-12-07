@@ -3,14 +3,24 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
-import {resolveProject} from './lib/project.mjs';
+import {REMOTION_BIN, REPO_ROOT, resolveProject} from './lib/project.mjs';
 import {validateTimeline} from './validate-timeline.mjs';
 
 const {values} = parseArgs({
   options: {
     project: {type: 'string'},
+    help: {type: 'boolean', short: 'h', default: false},
   },
 });
+
+if (values.help) {
+  console.log(`Usage: shortforge studio [options]
+
+Options:
+  --project <slug>  Target project in projects/<slug>/ (optional)
+  -h, --help        Show this help`);
+  process.exit(0);
+}
 
 const project = resolveProject(values.project);
 const validation = validateTimeline(project.timelinePath, project.mediaDir);
@@ -41,15 +51,14 @@ process.on('SIGTERM', () => {
 
 try {
   const res = spawnSync(
-    'npx',
+    REMOTION_BIN,
     [
-      'remotion',
       'studio',
       'src/index.ts',
       `--public-dir=${project.mediaDir}`,
       `--props=${tmpPropsPath}`,
     ],
-    {stdio: 'inherit'},
+    {cwd: REPO_ROOT, stdio: 'inherit'},
   );
   process.exit(res.status ?? 0);
 } finally {
