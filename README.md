@@ -28,20 +28,27 @@ All animations are strictly frame-driven (`useCurrentFrame()`, `interpolate()`, 
 
 ---
 
-## Prerequisites
+## Installation Guide
+
+### 1. System Prerequisites
+
+ShortForge is built for macOS (Apple Silicon recommended for `mlx-whisper` / `mlx-audio`, though `edge-tts` and Remotion rendering work anywhere).
 
 - **Node.js** (v20+ recommended) & **npm**
-- **`ffmpeg` / `ffprobe`**
-- **Google Chrome** (used by Remotion via `--browser-executable` on macOS)
-- **Optional** (for ingestion, transcription, and TTS): [`uv` / `uvx`](https://docs.astral.sh/uv/) (`yt-dlp`, `mlx-whisper`, `mlx-audio`, `edge-tts`) and `playwright-cli`
+- **`ffmpeg` / `ffprobe`** (media normalization, jumpcut, mastering, QA)
+- **Google Chrome** at `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` (used by Remotion via `--browser-executable`)
+- **Optional** (for ingestion, transcription, and TTS):
+  - [`uv` / `uvx`](https://docs.astral.sh/uv/) — runs `yt-dlp`, `mlx-whisper`, `mlx-audio`, and `edge-tts` on demand without polluting global Python
+  - `playwright-cli` — for `shortforge ingest web` high-DPI screenshots
 
-Run `make doctor` inside the repo to verify your local toolchain.
+Install the macOS toolchain with Homebrew:
 
----
+```bash
+brew install node ffmpeg uv
+brew install --cask google-chrome
+```
 
-## Quick Start (Global CLI)
-
-Clone, install dependencies, and link `shortforge` globally once:
+### 2. Install ShortForge & Link the Global CLI
 
 ```bash
 git clone https://github.com/whybothercoding/shortforge.git
@@ -50,21 +57,96 @@ npm install
 npm link
 ```
 
-Then run `shortforge` from **any folder** — it reads and writes `./timeline.json`, `./media/`, and `./out/` in your current working directory:
+Verify your toolchain and global CLI:
 
 ```bash
-mkdir my-video && cd my-video
-shortforge init --preset 9:16
-shortforge validate
-shortforge studio
-shortforge render
+make doctor
+shortforge help
 ```
 
-> Inside the ShortForge repo itself, `shortforge` (and `npm run <script>`) also supports `--project <slug>` to target `projects/<slug>/`, or defaults to the built-in `src/timeline.json` + `public/` demo.
+> **Note:** `shortforge` runs directly from your repo checkout via `npm link`. Pulling updates in the repo immediately updates the global CLI.
 
 ---
 
-## Example `timeline.json`
+## Usage Guide (Step-by-Step)
+
+You can run `shortforge` inside **any directory** — it reads and writes `./timeline.json`, `./media/`, and `./out/` in your current working directory.
+
+> Inside the ShortForge repo itself, you can also pass `--project <slug>` to manage projects under `projects/<slug>/`, or omit it to use the built-in `src/timeline.json` + `public/` demo.
+
+### Step 1: Initialize a Project Folder
+
+```bash
+mkdir my-launch-short && cd my-launch-short
+shortforge init --preset 9:16
+```
+
+This creates:
+- `timeline.json` (starter timeline)
+- `media/` (your normalized video, audio, image, and `captions.json` assets)
+- `out/` (rendered MP4s and QA contact sheets)
+
+Supported presets: `9:16` (default), `16:9`, `1:1`, `4:5`.
+
+### Step 2: Ingest Media (and Optional Jumpcut)
+
+Bring raw recordings, YouTube B-roll, web screenshots, or music into `media/`:
+
+```bash
+# Normalize a screen recording to 30fps H.264/AAC
+shortforge ingest screen --input ~/Movies/demo.mov --name screen.mp4
+
+# Download & slice a YouTube section (requires uvx yt-dlp)
+shortforge ingest youtube --url "https://youtu.be/..." --section "*0:15-0:25" --name broll.mp4
+
+# Capture a high-DPI web/GitHub screenshot (requires playwright-cli)
+shortforge ingest web --url "https://github.com/whybothercoding/shortforge" --name repo.png
+
+# Prepare a background music track (AAC .m4a or 48kHz PCM .wav)
+shortforge ingest audio --input ~/Music/bed.mp3 --name music.m4a
+```
+
+If you have a talking-head clip with pauses, auto-splice silences into `media/face-cut.mp4`:
+
+```bash
+# Preview detected cuts first
+shortforge jumpcut --input ~/Movies/talking-head.mov --dry-run
+
+# Encode jump-cut clip into media/
+shortforge jumpcut --input ~/Movies/talking-head.mov --name face-cut.mp4
+```
+
+### Step 3: Generate or Add Voiceover (`tts`)
+
+Synthesize `media/vo.wav` using one of three providers:
+
+```bash
+# Auto: uses mlx voice cloning if voices/default.wav exists, otherwise Edge neural TTS
+shortforge tts --text "Stop editing timelines by hand." --name vo.wav
+
+# Edge TTS (free neural voices, supports --voice male|female|<voiceName>)
+shortforge tts --provider edge --lang en --voice male --speed 1.05 --text "Hello world."
+
+# Local MLX voice cloning (uses ./voices/default.wav, repo voices/default.wav, or --voice <wav>)
+shortforge tts --provider mlx --lang en --voice ~/voices/me.wav --file script.txt --name vo.wav
+
+# ElevenLabs (requires ELEVENLABS_API_KEY env var)
+ELEVENLABS_API_KEY=... shortforge tts --provider elevenlabs --file script.txt --name vo.wav
+```
+
+### Step 4: Transcribe Word-Synced Captions (`transcribe`)
+
+Generate `media/captions.json` with word-level timestamps via `mlx-whisper`:
+
+```bash
+shortforge transcribe --input media/vo.wav --script script.txt --trim-silence
+```
+
+Passing `--script script.txt` (or `--prompt "..."`) guides Whisper on product names, acronyms, and spelling.
+
+### Step 5: Author `timeline.json`
+
+Edit `timeline.json` using any combination of scene rigs, transitions, text effects, overlays, and theme tokens from [src/kit/CATALOG.md](src/kit/CATALOG.md). Media paths are relative to `media/`:
 
 ```json
 {
@@ -72,7 +154,22 @@ shortforge render
   "preset": "9:16",
   "theme": {
     "mode": "dark",
-    "accent": "#6366f1"
+    "accent": "#6366f1",
+    "radius": "rounded"
+  },
+  "audio": {
+    "src": "music.m4a",
+    "volume": 0.85,
+    "fadeOutSec": 1.2
+  },
+  "voiceover": {
+    "src": "vo.wav",
+    "volume": 1
+  },
+  "captions": {
+    "src": "captions.json",
+    "style": "karaoke",
+    "position": "bottom"
   },
   "scenes": [
     {
@@ -90,17 +187,48 @@ shortforge render
       }
     },
     {
+      "id": "demo",
+      "type": "screen",
+      "src": "screen.mp4",
+      "durationFrames": 150,
+      "badge": "01 · DEMO",
+      "title": "Frame-Accurate Motion",
+      "subtitle": "Zero SaaS · 100% Local",
+      "textEffect": "slide-up",
+      "transitionAfter": {
+        "type": "portal-zoom",
+        "durationFrames": 18
+      }
+    },
+    {
       "id": "closing",
       "type": "outro",
-      "durationFrames": 90,
-      "title": "100% Local",
-      "subtitle": "Frame-accurate Remotion + ffmpeg",
-      "badge": "BUILT WITH SHORTFORGE",
-      "textEffect": "slide-up"
+      "durationFrames": 75,
+      "title": "Built with ShortForge",
+      "subtitle": "timeline.json -> mastered MP4",
+      "badge": "OPEN SOURCE",
+      "textEffect": "word-pop"
     }
   ]
 }
 ```
+
+### Step 6: Validate, Preview, and Render
+
+```bash
+# Check schema, media files, and caption hydration
+shortforge validate
+
+# Open interactive Remotion Studio preview
+shortforge studio
+
+# Render H.264 MP4, master audio to -14 LUFS, and run ffprobe + contact-sheet QA
+shortforge render
+```
+
+Your finished video and QA sheet land in `out/`:
+- `out/<folder-name>.mp4` (or pass `--out path/to/final.mp4`)
+- `out/<folder-name>-qa-sheet.jpg` (3×2 frame contact sheet)
 
 ---
 
@@ -112,11 +240,11 @@ shortforge render
 | `shortforge new <slug> [--preset ...]` | Create a new project folder (or `projects/<slug>/` when inside the repo) |
 | `shortforge ingest <screen\|youtube\|web\|audio> [options]` | Normalize or capture media into `media/` |
 | `shortforge jumpcut --input <video> [--dry-run]` | Auto-splice detected silences out of talking-head video |
-| `shortforge transcribe --input <file> [--prompt "..."] [--trim-silence]` | Generate word-level `captions.json` via `mlx-whisper` |
-| `shortforge tts --text "..." [--provider auto\|edge\|mlx\|elevenlabs] [--lang en\|el]` | Synthesize voiceover audio into `media/` |
+| `shortforge transcribe --input <file> [--prompt "..."] [--script <path>] [--trim-silence]` | Generate word-level `captions.json` via `mlx-whisper` |
+| `shortforge tts --text "..." \| --file <path> [--provider auto\|edge\|mlx\|elevenlabs] [--lang en\|el]` | Synthesize voiceover audio into `media/` |
 | `shortforge validate [--project <slug>]` | Validate `timeline.json`, media paths, and hydrate `captions.src` |
 | `shortforge studio [--project <slug>]` | Launch Remotion Studio with the project's `media/` and `timeline.json` |
-| `shortforge render [--out <path>] [--no-master] [--skip-qa]` | Render H.264 MP4, master audio to `-14 LUFS`, and run `ffprobe` + contact-sheet QA |
+| `shortforge render [--out <path>] [--crf <n>] [--no-master] [--skip-qa]` | Render H.264 MP4, master audio to `-14 LUFS`, and run `ffprobe` + contact-sheet QA |
 | `shortforge master-audio --video <in> --out <out> [options]` | Standalone `ffmpeg` VO cleanup, sidechain ducking, fade-out, and `-14 LUFS` pass |
 | `shortforge help [command]` | Show top-level or command-specific help (`shortforge <cmd> --help` also works) |
 
@@ -140,7 +268,7 @@ shortforge/
 
 ---
 
-## Make Shortcuts
+## Make Shortcuts (Repo-Local)
 
 ```bash
 make help
