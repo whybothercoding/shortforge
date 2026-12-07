@@ -8,7 +8,9 @@
     "typecheck": "tsc --noEmit",
     "render": "node scripts/render.mjs",
     "validate": "node scripts/validate-timeline.mjs",
-    "new-project": "node scripts/new-project.mjs"
+    "new-project": "node scripts/new-project.mjs",
+    "ingest": "node scripts/ingest.mjs",
+    "studio": "node scripts/studio.mjs"
   },
   "keywords": [],
   "type": "module",
