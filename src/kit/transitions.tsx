@@ -214,6 +214,68 @@ export const elasticSlide = (): TransitionPresentation<EmptyProps> => ({
   props: {},
 });
 
+/**
+ * Smooth blur + opacity crossfade across the cut.
+ */
+const BlurCrossfadePresentation: React.FC<TransitionPresentationComponentProps<EmptyProps>> = ({
+  children,
+  presentationDirection,
+  presentationProgress,
+}) => {
+  const isEntering = presentationDirection === 'entering';
+  const opacity = isEntering
+    ? interpolate(presentationProgress, [0, 1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})
+    : interpolate(presentationProgress, [0, 1], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const blur = isEntering
+    ? interpolate(presentationProgress, [0, 1], [18, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})
+    : interpolate(presentationProgress, [0, 1], [0, 18], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+
+  return (
+    <AbsoluteFill style={{opacity, filter: `blur(${blur.toFixed(2)}px)`}}>
+      {children}
+    </AbsoluteFill>
+  );
+};
+
+export const blurCrossfade = (): TransitionPresentation<EmptyProps> => ({
+  component: BlurCrossfadePresentation,
+  props: {},
+});
+
+/**
+ * 3D perspective rotateY card flip across the cut.
+ */
+const FlipCardPresentation: React.FC<TransitionPresentationComponentProps<EmptyProps>> = ({
+  children,
+  presentationDirection,
+  presentationProgress,
+}) => {
+  const isEntering = presentationDirection === 'entering';
+  const rotateY = isEntering
+    ? interpolate(presentationProgress, [0, 1], [-180, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})
+    : interpolate(presentationProgress, [0, 1], [0, 180], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const visible = isEntering ? presentationProgress >= 0.5 : presentationProgress < 0.5;
+
+  return (
+    <AbsoluteFill style={{perspective: 1600}}>
+      <AbsoluteFill
+        style={{
+          backfaceVisibility: 'hidden',
+          transform: `rotateY(${rotateY}deg)`,
+          opacity: visible ? 1 : 0,
+        }}
+      >
+        {children}
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+export const flipCard = (): TransitionPresentation<EmptyProps> => ({
+  component: FlipCardPresentation,
+  props: {},
+});
+
 export const getTransitionPresentation = (
   type: TransitionType,
   theme?: ThemeSpec,
@@ -229,5 +291,9 @@ export const getTransitionPresentation = (
       return tileDissolve();
     case 'elastic-slide':
       return elasticSlide();
+    case 'blur-crossfade':
+      return blurCrossfade();
+    case 'flip-card':
+      return flipCard();
   }
 };

@@ -1,14 +1,14 @@
 import React from 'react';
 import {AbsoluteFill, Img, OffthreadVideo, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {getLayoutMetrics} from './presets';
-import {AnimatedHeading, FONT_STACK} from './text';
+import {AnimatedHeading, FONT_STACK, resolveTheme} from './text';
 import type {CalloutSpec, KenBurnsSpec, TextEffect, ThemeSpec} from './types';
 
 export const ScreenScene: React.FC<{
   src: string;
-  badge: string;
-  title: string;
-  subtitle: string;
+  badge?: string;
+  title?: string;
+  subtitle?: string;
   textEffect?: TextEffect;
   durationFrames: number;
   startFrom?: number;
@@ -36,6 +36,7 @@ export const ScreenScene: React.FC<{
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const metrics = getLayoutMetrics(width, height);
+  const resolved = resolveTheme(theme);
   const from = zoom?.from ?? (metrics.isLandscape ? 1.0 : 1.6);
   const to = zoom?.to ?? (metrics.isLandscape ? 1.08 : 2.2);
   const originX = zoom?.originX ?? 50;
@@ -112,8 +113,15 @@ export const ScreenScene: React.FC<{
     }
   }
 
+  const scrimGradient =
+    resolved.scrim === 'none'
+      ? undefined
+      : resolved.scrim === 'light'
+        ? 'linear-gradient(180deg, rgba(248,250,252,0.78) 0%, rgba(248,250,252,0.08) 28%, rgba(248,250,252,0.12) 68%, rgba(248,250,252,0.88) 100%)'
+        : 'linear-gradient(180deg, rgba(9,9,11,0.78) 0%, rgba(9,9,11,0.08) 28%, rgba(9,9,11,0.12) 68%, rgba(9,9,11,0.88) 100%)';
+
   return (
-    <AbsoluteFill style={{backgroundColor: theme?.background ?? '#09090b', overflow: 'hidden'}}>
+    <AbsoluteFill style={{backgroundColor: resolved.background, overflow: 'hidden'}}>
       <AbsoluteFill
         style={{
           justifyContent: 'center',
@@ -133,13 +141,14 @@ export const ScreenScene: React.FC<{
         {calloutNode}
       </AbsoluteFill>
 
-      <AbsoluteFill
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(9,9,11,0.78) 0%, rgba(9,9,11,0.08) 28%, rgba(9,9,11,0.12) 68%, rgba(9,9,11,0.88) 100%)',
-          pointerEvents: 'none',
-        }}
-      />
+      {scrimGradient && (
+        <AbsoluteFill
+          style={{
+            background: scrimGradient,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
 
       <div style={{position: 'absolute', left: metrics.padX, right: metrics.padX, bottom: metrics.headingBottom}}>
         <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} theme={theme} />
@@ -151,9 +160,9 @@ export const ScreenScene: React.FC<{
 export const ReadmeScene: React.FC<{
   src: string;
   url?: string;
-  badge: string;
-  title: string;
-  subtitle: string;
+  badge?: string;
+  title?: string;
+  subtitle?: string;
   textEffect?: TextEffect;
   tilt25d?: boolean;
   durationFrames: number;
@@ -163,6 +172,7 @@ export const ReadmeScene: React.FC<{
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const metrics = getLayoutMetrics(width, height);
+  const resolved = resolveTheme(theme);
   const fromY = scroll?.fromY ?? -40;
   const toY = scroll?.toY ?? -1300;
 
@@ -178,7 +188,7 @@ export const ReadmeScene: React.FC<{
   return (
     <AbsoluteFill
       style={{
-        background: `radial-gradient(circle at 20% 15%, ${theme?.surfaceGlow ?? '#1e1b4b'} 0%, ${theme?.background ?? '#09090b'} 65%)`,
+        background: `radial-gradient(circle at 20% 15%, ${resolved.surfaceGlow} 0%, ${resolved.background} 65%)`,
         padding: `${metrics.readmePadTop}px ${metrics.isLandscape ? metrics.padX : 44}px ${metrics.readmePadBottom}px`,
         perspective: 1400,
       }}
@@ -239,9 +249,9 @@ export const ReadmeScene: React.FC<{
 
 export const YoutubeScene: React.FC<{
   src: string;
-  badge: string;
-  title: string;
-  subtitle: string;
+  badge?: string;
+  title?: string;
+  subtitle?: string;
   textEffect?: TextEffect;
   durationFrames: number;
   startFrom?: number;
@@ -253,13 +263,20 @@ export const YoutubeScene: React.FC<{
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const metrics = getLayoutMetrics(width, height);
+  const resolved = resolveTheme(theme);
   const cardScale = interpolate(frame, [0, durationFrames], [0.98, 1.04], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
+  const scrimGradient =
+    resolved.scrim === 'none'
+      ? undefined
+      : resolved.scrim === 'light'
+        ? 'linear-gradient(180deg, rgba(248,250,252,0) 45%, rgba(248,250,252,0.85) 100%)'
+        : 'linear-gradient(180deg, rgba(9,9,11,0) 45%, rgba(9,9,11,0.82) 100%)';
 
   return (
-    <AbsoluteFill style={{backgroundColor: theme?.background ?? '#09090b', overflow: 'hidden'}}>
+    <AbsoluteFill style={{backgroundColor: resolved.background, overflow: 'hidden'}}>
       <AbsoluteFill style={{transform: 'scale(1.25)', filter: 'blur(34px) brightness(0.38)'}}>
         <OffthreadVideo
           src={staticFile(src)}
@@ -299,12 +316,14 @@ export const YoutubeScene: React.FC<{
         </div>
       </AbsoluteFill>
 
-      <AbsoluteFill
-        style={{
-          background: 'linear-gradient(180deg, rgba(9,9,11,0) 45%, rgba(9,9,11,0.82) 100%)',
-          pointerEvents: 'none',
-        }}
-      />
+      {scrimGradient && (
+        <AbsoluteFill
+          style={{
+            background: scrimGradient,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
 
       <div style={{position: 'absolute', left: metrics.padX, right: metrics.padX, bottom: metrics.headingBottom}}>
         <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} delayFrames={4} theme={theme} />
@@ -315,9 +334,9 @@ export const YoutubeScene: React.FC<{
 
 export const KenBurnsScene: React.FC<{
   src: string;
-  badge: string;
-  title: string;
-  subtitle: string;
+  badge?: string;
+  title?: string;
+  subtitle?: string;
   textEffect?: TextEffect;
   durationFrames: number;
   kenBurns?: KenBurnsSpec;
@@ -326,6 +345,7 @@ export const KenBurnsScene: React.FC<{
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const metrics = getLayoutMetrics(width, height);
+  const resolved = resolveTheme(theme);
 
   const scale = interpolate(
     frame,
@@ -345,19 +365,27 @@ export const KenBurnsScene: React.FC<{
     [kenBurns?.fromY ?? 0, kenBurns?.toY ?? -1],
     {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'},
   );
+  const scrimGradient =
+    resolved.scrim === 'none'
+      ? undefined
+      : resolved.scrim === 'light'
+        ? 'linear-gradient(180deg, rgba(248,250,252,0.22) 0%, rgba(248,250,252,0.08) 40%, rgba(248,250,252,0.86) 100%)'
+        : 'linear-gradient(180deg, rgba(9,9,11,0.22) 0%, rgba(9,9,11,0.08) 40%, rgba(9,9,11,0.86) 100%)';
 
   return (
-    <AbsoluteFill style={{backgroundColor: theme?.background ?? '#09090b', overflow: 'hidden'}}>
+    <AbsoluteFill style={{backgroundColor: resolved.background, overflow: 'hidden'}}>
       <AbsoluteFill style={{transform: `translate(${tx}%, ${ty}%) scale(${scale})`}}>
         <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
       </AbsoluteFill>
 
-      <AbsoluteFill
-        style={{
-          background: 'linear-gradient(180deg, rgba(9,9,11,0.22) 0%, rgba(9,9,11,0.08) 40%, rgba(9,9,11,0.86) 100%)',
-          pointerEvents: 'none',
-        }}
-      />
+      {scrimGradient && (
+        <AbsoluteFill
+          style={{
+            background: scrimGradient,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
 
       <div style={{position: 'absolute', left: metrics.padX, right: metrics.padX, bottom: metrics.headingBottom}}>
         <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} delayFrames={4} theme={theme} />
@@ -367,19 +395,21 @@ export const KenBurnsScene: React.FC<{
 };
 
 export const OutroScene: React.FC<{
-  badge: string;
-  title: string;
-  subtitle: string;
+  badge?: string;
+  title?: string;
+  subtitle?: string;
   textEffect?: TextEffect;
   theme?: ThemeSpec;
 }> = ({badge, title, subtitle, textEffect, theme}) => {
   const {width, height} = useVideoConfig();
   const metrics = getLayoutMetrics(width, height);
+  const resolved = resolveTheme(theme);
+  const glow = theme?.surfaceGlow ?? (resolved.mode === 'light' ? resolved.surfaceGlow : '#312e81');
 
   return (
     <AbsoluteFill
       style={{
-        background: `radial-gradient(circle at 50% 35%, ${theme?.surfaceGlow ?? '#312e81'} 0%, ${theme?.background ?? '#09090b'} 70%)`,
+        background: `radial-gradient(circle at 50% 35%, ${glow} 0%, ${resolved.background} 70%)`,
         justifyContent: 'center',
         padding: `0 ${metrics.outroPadX}px`,
       }}

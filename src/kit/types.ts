@@ -6,20 +6,29 @@ export type TransitionType =
   | 'portal-zoom'
   | 'flash'
   | 'tile-dissolve'
-  | 'elastic-slide';
+  | 'elastic-slide'
+  | 'blur-crossfade'
+  | 'flip-card';
 
 export type TextEffect =
   | 'slide-up'
   | 'curtain-reveal'
   | 'scramble-text'
-  | 'glitch-text';
+  | 'glitch-text'
+  | 'word-pop'
+  | 'typewriter';
 
 export type SceneType =
   | 'screen'
   | 'github-readme'
   | 'youtube-clip'
   | 'ken-burns'
-  | 'outro';
+  | 'outro'
+  | 'kinetic-type'
+  | 'bullet-panel'
+  | 'split-screen'
+  | 'metric-card'
+  | 'video-bg';
 
 export interface CalloutSpec {
   x: number;
@@ -65,6 +74,76 @@ export interface FaceBubbleSpec extends FaceBubbleOverride {
   borderColor?: string;
 }
 
+export interface BulletItem {
+  icon?: string;
+  text: string;
+  subtext?: string;
+  revealAtFrame?: number;
+}
+
+export interface SplitPanel {
+  src: string;
+  mediaType?: 'image' | 'video';
+  label?: string;
+  startFrom?: number;
+  endAt?: number;
+  muted?: boolean;
+}
+
+export interface MetricSpec {
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  decimals?: number;
+  label: string;
+  delta?: string;
+}
+
+export interface QuoteSpec {
+  text: string;
+  author: string;
+  role?: string;
+}
+
+export interface KineticSpec {
+  kicker?: string;
+  lines: string[];
+  highlightWord?: string;
+  align?: 'left' | 'center';
+}
+
+export interface NotificationItem {
+  app: string;
+  title: string;
+  body?: string;
+  time?: string;
+  revealAtFrame?: number;
+}
+
+interface OverlayBase {
+  startFrame?: number;
+  endFrame?: number;
+  position?: 'top' | 'center' | 'bottom';
+}
+
+export type OverlaySpec =
+  | (OverlayBase & {
+      kind: 'definition-card';
+      term: string;
+      definition: string;
+    })
+  | (OverlayBase & {
+      kind: 'chat-card';
+      author: string;
+      handle?: string;
+      message: string;
+      avatarText?: string;
+    })
+  | (OverlayBase & {
+      kind: 'notification-stack';
+      items: NotificationItem[];
+    });
+
 export interface SceneSpec {
   id: string;
   type: SceneType;
@@ -75,9 +154,9 @@ export interface SceneSpec {
   muted?: boolean;
   volume?: number;
   durationFrames: number;
-  title: string;
-  subtitle: string;
-  badge: string;
+  title?: string;
+  subtitle?: string;
+  badge?: string;
   textEffect?: TextEffect;
   tilt25d?: boolean;
   zoom?: {
@@ -92,6 +171,12 @@ export interface SceneSpec {
   };
   callout?: CalloutSpec;
   kenBurns?: KenBurnsSpec;
+  kinetic?: KineticSpec;
+  bullets?: BulletItem[];
+  panels?: [SplitPanel, SplitPanel];
+  metric?: MetricSpec;
+  quote?: QuoteSpec;
+  overlay?: OverlaySpec;
   faceBubble?: FaceBubbleOverride;
   transitionAfter?: {
     type: TransitionType;
@@ -115,10 +200,15 @@ export interface CaptionsSpec {
 }
 
 export interface ThemeSpec {
+  mode?: 'dark' | 'light';
   accent?: string;
   accentSecondary?: string;
   background?: string;
+  surface?: string;
   surfaceGlow?: string;
+  ink?: string;
+  mutedInk?: string;
+  scrim?: 'dark' | 'light' | 'none';
 }
 
 export interface TimelineSpec {

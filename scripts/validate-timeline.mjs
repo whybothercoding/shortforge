@@ -4,9 +4,38 @@ import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 import {ASPECT_PRESETS, resolveDimensions, resolveProject} from './lib/project.mjs';
 
-const VALID_SCENE_TYPES = new Set(['screen', 'github-readme', 'youtube-clip', 'ken-burns', 'outro']);
-const VALID_TEXT_EFFECTS = new Set(['slide-up', 'curtain-reveal', 'scramble-text', 'glitch-text']);
-const VALID_TRANSITIONS = new Set(['overlay-wipe', 'portal-zoom', 'flash', 'tile-dissolve', 'elastic-slide']);
+const VALID_SCENE_TYPES = new Set([
+  'screen',
+  'github-readme',
+  'youtube-clip',
+  'ken-burns',
+  'outro',
+  'kinetic-type',
+  'bullet-panel',
+  'split-screen',
+  'metric-card',
+  'video-bg',
+]);
+const VALID_TEXT_EFFECTS = new Set([
+  'slide-up',
+  'curtain-reveal',
+  'scramble-text',
+  'glitch-text',
+  'word-pop',
+  'typewriter',
+]);
+const VALID_TRANSITIONS = new Set([
+  'overlay-wipe',
+  'portal-zoom',
+  'flash',
+  'tile-dissolve',
+  'elastic-slide',
+  'blur-crossfade',
+  'flip-card',
+]);
+const VALID_THEME_MODES = new Set(['dark', 'light']);
+const VALID_SCRIMS = new Set(['dark', 'light', 'none']);
+const VALID_OVERLAY_POSITIONS = new Set(['top', 'center', 'bottom']);
 const VALID_FACE_BUBBLE_POSITIONS = new Set(['top-left', 'top-right', 'bottom-left', 'bottom-right', 'hidden']);
 const VALID_FACE_BUBBLE_SHAPES = new Set(['circle', 'rounded']);
 
@@ -45,6 +74,20 @@ export function validateTimeline(timelinePath, mediaDir) {
 
   if (timeline.height !== undefined && !isPositiveInt(timeline.height)) {
     errors.push('timeline.height must be a positive integer');
+  }
+
+  if (timeline.theme !== undefined) {
+    const t = timeline.theme;
+    if (!t || typeof t !== 'object' || Array.isArray(t)) {
+      errors.push('timeline.theme must be an object');
+    } else {
+      if (t.mode !== undefined && !VALID_THEME_MODES.has(t.mode)) {
+        errors.push(`timeline.theme.mode "${t.mode}" must be "dark" or "light"`);
+      }
+      if (t.scrim !== undefined && !VALID_SCRIMS.has(t.scrim)) {
+        errors.push(`timeline.theme.scrim "${t.scrim}" must be "dark", "light", or "none"`);
+      }
+    }
   }
 
   if (timeline.audio !== undefined) {
@@ -198,13 +241,86 @@ export function validateTimeline(timelinePath, mediaDir) {
         errors.push(`${label}.textEffect "${scene.textEffect}" is invalid`);
       }
 
-      if (scene.type && scene.type !== 'outro') {
+      if (scene.type === 'screen' || scene.type === 'github-readme' || scene.type === 'youtube-clip' || scene.type === 'ken-burns' || scene.type === 'video-bg') {
         if (typeof scene.src !== 'string' || scene.src.trim() === '') {
           errors.push(`${label}.src is required for type "${scene.type}"`);
         } else {
           const mediaPath = path.join(mediaDir, scene.src);
           if (!fs.existsSync(mediaPath)) {
             errors.push(`${label}.src not found on disk: ${mediaPath}`);
+          }
+        }
+      } else if (scene.src !== undefined && typeof scene.src === 'string' && scene.src.trim() !== '') {
+        const mediaPath = path.join(mediaDir, scene.src);
+        if (!fs.existsSync(mediaPath)) {
+          errors.push(`${label}.src not found on disk: ${mediaPath}`);
+        }
+      }
+
+      if (scene.type === 'kinetic-type') {
+        if (!scene.kinetic || !Array.isArray(scene.kinetic.lines) || scene.kinetic.lines.length === 0) {
+          errors.push(`${label}.kinetic.lines must be a non-empty array for type "kinetic-type"`);
+        }
+      }
+
+      if (scene.type === 'bullet-panel') {
+        if (!Array.isArray(scene.bullets) || scene.bullets.length === 0) {
+          errors.push(`${label}.bullets must be a non-empty array for type "bullet-panel"`);
+        }
+      }
+
+      if (scene.type === 'split-screen') {
+        if (!Array.isArray(scene.panels) || scene.panels.length !== 2) {
+          errors.push(`${label}.panels must be a 2-element array for type "split-screen"`);
+        } else {
+          for (let pi = 0; pi < 2; pi++) {
+            const p = scene.panels[pi];
+            if (!p || typeof p.src !== 'string' || p.src.trim() === '') {
+              errors.push(`${label}.panels[${pi}].src is required`);
+            } else {
+              const panelPath = path.join(mediaDir, p.src);
+              if (!fs.existsSync(panelPath)) {
+                errors.push(`${label}.panels[${pi}].src not found on disk: ${panelPath}`);
+              }
+            }
+          }
+        }
+      }
+
+      if (scene.type === 'metric-card') {
+        if (!scene.metric && !scene.quote) {
+          errors.push(`${label} requires either "metric" or "quote" for type "metric-card"`);
+        }
+        if (scene.metric && typeof scene.metric.value !== 'number') {
+          errors.push(`${label}.metric.value must be a number`);
+        }
+        if (scene.quote && (typeof scene.quote.text !== 'string' || typeof scene.quote.author !== 'string')) {
+          errors.push(`${label}.quote requires string text and author`);
+        }
+      }
+
+      if (scene.overlay !== undefined) {
+        const ov = scene.overlay;
+        if (!ov || typeof ov !== 'object' || Array.isArray(ov)) {
+          errors.push(`${label}.overlay must be an object`);
+        } else {
+          if (ov.position !== undefined && !VALID_OVERLAY_POSITIONS.has(ov.position)) {
+            errors.push(`${label}.overlay.position "${ov.position}" must be "top", "center", or "bottom"`);
+          }
+          if (ov.kind === 'definition-card') {
+            if (typeof ov.term !== 'string' || typeof ov.definition !== 'string') {
+              errors.push(`${label}.overlay (definition-card) requires string term and definition`);
+            }
+          } else if (ov.kind === 'chat-card') {
+            if (typeof ov.author !== 'string' || typeof ov.message !== 'string') {
+              errors.push(`${label}.overlay (chat-card) requires string author and message`);
+            }
+          } else if (ov.kind === 'notification-stack') {
+            if (!Array.isArray(ov.items) || ov.items.length === 0) {
+              errors.push(`${label}.overlay (notification-stack) requires non-empty items array`);
+            }
+          } else {
+            errors.push(`${label}.overlay.kind "${ov.kind}" is invalid`);
           }
         }
       }

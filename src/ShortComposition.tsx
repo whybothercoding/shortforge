@@ -5,6 +5,14 @@ import type {TimelineSpec} from './kit/types';
 import {CaptionsOverlay} from './kit/captions';
 import {FaceBubbleOverlay} from './kit/face-bubble';
 import {KenBurnsScene, OutroScene, ReadmeScene, ScreenScene, YoutubeScene} from './kit/frames';
+import {SceneOverlay} from './kit/overlays';
+import {
+  BulletPanelScene,
+  KineticTypeScene,
+  MetricCardScene,
+  SplitScreenScene,
+  VideoBgScene,
+} from './kit/templates';
 import {getTransitionPresentation} from './kit/transitions';
 
 export type ShortCompositionProps = {
@@ -83,6 +91,73 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
                 theme={timeline.theme}
               />
             );
+          } else if (scene.type === 'kinetic-type' && scene.kinetic) {
+            content = (
+              <KineticTypeScene
+                kinetic={scene.kinetic}
+                badge={scene.badge}
+                title={scene.title}
+                subtitle={scene.subtitle}
+                textEffect={scene.textEffect}
+                durationFrames={scene.durationFrames}
+                theme={timeline.theme}
+              />
+            );
+          } else if (scene.type === 'bullet-panel' && scene.bullets) {
+            content = (
+              <BulletPanelScene
+                bullets={scene.bullets}
+                src={scene.src}
+                badge={scene.badge}
+                title={scene.title}
+                subtitle={scene.subtitle}
+                textEffect={scene.textEffect}
+                durationFrames={scene.durationFrames}
+                theme={timeline.theme}
+              />
+            );
+          } else if (scene.type === 'split-screen' && scene.panels) {
+            content = (
+              <SplitScreenScene
+                panels={scene.panels}
+                badge={scene.badge}
+                title={scene.title}
+                subtitle={scene.subtitle}
+                textEffect={scene.textEffect}
+                durationFrames={scene.durationFrames}
+                theme={timeline.theme}
+              />
+            );
+          } else if (scene.type === 'metric-card') {
+            content = (
+              <MetricCardScene
+                metric={scene.metric}
+                quote={scene.quote}
+                badge={scene.badge}
+                title={scene.title}
+                subtitle={scene.subtitle}
+                textEffect={scene.textEffect}
+                durationFrames={scene.durationFrames}
+                theme={timeline.theme}
+              />
+            );
+          } else if (scene.type === 'video-bg' && scene.src) {
+            content = (
+              <VideoBgScene
+                src={scene.src}
+                badge={scene.badge}
+                title={scene.title}
+                subtitle={scene.subtitle}
+                textEffect={scene.textEffect}
+                durationFrames={scene.durationFrames}
+                startFrom={scene.startFrom}
+                endAt={scene.endAt}
+                muted={scene.muted}
+                volume={scene.volume}
+                zoom={scene.zoom}
+                theme={timeline.theme}
+              />
+            );
           } else {
             content = (
               <OutroScene
@@ -99,6 +174,13 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
             <React.Fragment key={scene.id}>
               <TransitionSeries.Sequence durationInFrames={scene.durationFrames}>
                 {content}
+                {scene.overlay && (
+                  <SceneOverlay
+                    overlay={scene.overlay}
+                    durationFrames={scene.durationFrames}
+                    theme={timeline.theme}
+                  />
+                )}
               </TransitionSeries.Sequence>
               {scene.transitionAfter && (
                 <TransitionSeries.Transition
