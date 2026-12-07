@@ -15,8 +15,16 @@ Deterministic, frame-driven Remotion primitives ported from `matinmonshizadeh/an
 - `scramble-text` — deterministic glyph scramble locking left-to-right
 - `glitch-text` — brief cyan/magenta RGB split + slice jitter
 
+## Aspect Ratio Presets (`preset`)
+- `9:16` — `1080×1920` vertical short (default)
+- `16:9` — `1920×1080` landscape widescreen
+- `1:1` — `1080×1080` square feed
+- `4:5` — `1080×1350` portrait feed
+- Optional `width` / `height` on `TimelineSpec` override `preset`.
+
 ## Scene Rigs (`type`)
-- `screen` — zoomed 16:9 screen recording (`zoom: {from, to, originX, originY}`, `startFrom?`, `endAt?`, `muted?` (default `true`), `volume?`)
+- `screen` — zoomed 16:9 screen recording (`zoom: {from, to, originX, originY}`, `callout?: {x, y, width, height, label?, color?, startFrame?, endFrame?}`, `startFrom?`, `endAt?`, `muted?` (default `true`), `volume?`)
 - `github-readme` — framed browser card with vertical scroll (`scroll: {fromY, toY}`, `tilt25d?: boolean`, `url?` (defaults to `'preview'`))
 - `youtube-clip` — centered 16:9 card over blurred ambient fill (`startFrom?`, `endAt?`, `muted?` (default `true`), `volume?`)
+- `ken-burns` — full-bleed still image with deterministic pan & zoom (`kenBurns?: {fromScale?, toScale?, fromX?, toX?, fromY?, toY?}`)
 - `outro` — radial-gradient closing card

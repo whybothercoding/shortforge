@@ -1,3 +1,6 @@
+import type {AspectPreset} from './presets';
+export type {AspectPreset};
+
 export type TransitionType =
   | 'overlay-wipe'
   | 'portal-zoom'
@@ -15,7 +18,28 @@ export type SceneType =
   | 'screen'
   | 'github-readme'
   | 'youtube-clip'
+  | 'ken-burns'
   | 'outro';
+
+export interface CalloutSpec {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  label?: string;
+  color?: string;
+  startFrame?: number;
+  endFrame?: number;
+}
+
+export interface KenBurnsSpec {
+  fromScale?: number;
+  toScale?: number;
+  fromX?: number;
+  toX?: number;
+  fromY?: number;
+  toY?: number;
+}
 
 export interface SceneSpec {
   id: string;
@@ -42,6 +66,8 @@ export interface SceneSpec {
     fromY: number;
     toY: number;
   };
+  callout?: CalloutSpec;
+  kenBurns?: KenBurnsSpec;
   transitionAfter?: {
     type: TransitionType;
     durationFrames: number;
@@ -50,8 +76,9 @@ export interface SceneSpec {
 
 export interface TimelineSpec {
   fps: number;
-  width: number;
-  height: number;
+  preset?: AspectPreset;
+  width?: number;
+  height?: number;
   audio?: {
     src: string;
     volume: number;

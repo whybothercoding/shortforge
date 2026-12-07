@@ -2,7 +2,7 @@ import React from 'react';
 import {Audio, staticFile} from 'remotion';
 import {TransitionSeries, linearTiming} from '@remotion/transitions';
 import type {TimelineSpec} from './kit/types';
-import {OutroScene, ReadmeScene, ScreenScene, YoutubeScene} from './kit/frames';
+import {KenBurnsScene, OutroScene, ReadmeScene, ScreenScene, YoutubeScene} from './kit/frames';
 import {getTransitionPresentation} from './kit/transitions';
 
 export type ShortCompositionProps = {
@@ -30,6 +30,7 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
                 muted={scene.muted}
                 volume={scene.volume}
                 zoom={scene.zoom}
+                callout={scene.callout}
               />
             );
           } else if (scene.type === 'github-readme' && scene.src) {
@@ -59,6 +60,18 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
                 endAt={scene.endAt}
                 muted={scene.muted}
                 volume={scene.volume}
+              />
+            );
+          } else if (scene.type === 'ken-burns' && scene.src) {
+            content = (
+              <KenBurnsScene
+                src={scene.src}
+                badge={scene.badge}
+                title={scene.title}
+                subtitle={scene.subtitle}
+                textEffect={scene.textEffect}
+                durationFrames={scene.durationFrames}
+                kenBurns={scene.kenBurns}
               />
             );
           } else {

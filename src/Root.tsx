@@ -2,6 +2,7 @@ import React from 'react';
 import {Composition, type CalculateMetadataFunction} from 'remotion';
 import rawTimeline from './timeline.json';
 import type {TimelineSpec} from './kit/types';
+import {resolveDimensions} from './kit/presets';
 import {ShortComposition, type ShortCompositionProps} from './ShortComposition';
 
 const defaultTimeline = rawTimeline as TimelineSpec;
@@ -14,11 +15,13 @@ const calculateMetadata: CalculateMetadataFunction<ShortCompositionProps> = ({pr
     0,
   );
 
+  const {width, height} = resolveDimensions(timeline);
+
   return {
     durationInFrames: totalSceneFrames - totalTransitionFrames,
     fps: timeline.fps,
-    width: timeline.width,
-    height: timeline.height,
+    width,
+    height,
   };
 };
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import {Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {getLayoutMetrics} from './presets';
 import type {TextEffect} from './types';
 
 export const FONT_STACK =
@@ -65,7 +66,20 @@ export const AnimatedHeading: React.FC<{
   delayFrames?: number;
 }> = ({effect = 'slide-up', badge, title, subtitle, delayFrames = 4}) => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
+  const {fps, width, height} = useVideoConfig();
+  const metrics = getLayoutMetrics(width, height);
+  const computedTitleStyle: React.CSSProperties = {
+    ...titleStyle,
+    fontSize: metrics.titleFontSize,
+  };
+  const computedSubtitleStyle: React.CSSProperties = {
+    ...subtitleStyle,
+    fontSize: metrics.subtitleFontSize,
+  };
+  const badgeStyle: React.CSSProperties = {
+    fontSize: metrics.badgeFontSize,
+    padding: `${Math.round(metrics.badgeFontSize * 0.45)}px ${Math.round(metrics.badgeFontSize * 0.82)}px`,
+  };
   const localFrame = Math.max(0, frame - delayFrames);
 
   if (effect === 'curtain-reveal') {
@@ -95,13 +109,13 @@ export const AnimatedHeading: React.FC<{
     return (
       <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start'}}>
         <CurtainBlock>
-          <BadgePill badge={badge} />
+          <BadgePill badge={badge} style={badgeStyle} />
         </CurtainBlock>
         <CurtainBlock>
-          <div style={titleStyle}>{title}</div>
+          <div style={computedTitleStyle}>{title}</div>
         </CurtainBlock>
         <CurtainBlock>
-          <div style={subtitleStyle}>{subtitle}</div>
+          <div style={computedSubtitleStyle}>{subtitle}</div>
         </CurtainBlock>
       </div>
     );
@@ -119,11 +133,11 @@ export const AnimatedHeading: React.FC<{
 
     return (
       <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start', opacity}}>
-        <BadgePill badge={badge} />
-        <div style={{...titleStyle, fontVariantNumeric: 'tabular-nums'}}>
+        <BadgePill badge={badge} style={badgeStyle} />
+        <div style={{...computedTitleStyle, fontVariantNumeric: 'tabular-nums'}}>
           {scrambleString(title, progress, localFrame)}
         </div>
-        <div style={subtitleStyle}>{subtitle}</div>
+        <div style={computedSubtitleStyle}>{subtitle}</div>
       </div>
     );
   }
@@ -141,21 +155,21 @@ export const AnimatedHeading: React.FC<{
 
     return (
       <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start', opacity}}>
-        <BadgePill badge={badge} />
+        <BadgePill badge={badge} style={badgeStyle} />
         <div style={{position: 'relative', transform: `translateX(${jitterX}px)`}}>
           {active && (
             <>
-              <div style={{...titleStyle, position: 'absolute', left: -split, top: 0, color: '#22d3ee', opacity: 0.8 * intensity}}>
+              <div style={{...computedTitleStyle, position: 'absolute', left: -split, top: 0, color: '#22d3ee', opacity: 0.8 * intensity}}>
                 {title}
               </div>
-              <div style={{...titleStyle, position: 'absolute', left: split, top: 0, color: '#f43f5e', opacity: 0.8 * intensity}}>
+              <div style={{...computedTitleStyle, position: 'absolute', left: split, top: 0, color: '#f43f5e', opacity: 0.8 * intensity}}>
                 {title}
               </div>
             </>
           )}
-          <div style={{...titleStyle, position: 'relative'}}>{title}</div>
+          <div style={{...computedTitleStyle, position: 'relative'}}>{title}</div>
         </div>
-        <div style={subtitleStyle}>{subtitle}</div>
+        <div style={computedSubtitleStyle}>{subtitle}</div>
       </div>
     );
   }
@@ -172,13 +186,13 @@ export const AnimatedHeading: React.FC<{
   return (
     <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start'}}>
       <div style={{overflow: 'hidden'}}>
-        <BadgePill badge={badge} style={{transform: `translateY(${translateY * 0.6}px)`, opacity}} />
+        <BadgePill badge={badge} style={{...badgeStyle, transform: `translateY(${translateY * 0.6}px)`, opacity}} />
       </div>
       <div style={{overflow: 'hidden'}}>
-        <div style={{...titleStyle, transform: `translateY(${translateY}px)`, opacity}}>{title}</div>
+        <div style={{...computedTitleStyle, transform: `translateY(${translateY}px)`, opacity}}>{title}</div>
       </div>
       <div style={{overflow: 'hidden'}}>
-        <div style={{...subtitleStyle, transform: `translateY(${translateY * 1.1}px)`, opacity: opacity * 0.92}}>
+        <div style={{...computedSubtitleStyle, transform: `translateY(${translateY * 1.1}px)`, opacity: opacity * 0.92}}>
           {subtitle}
         </div>
       </div>
