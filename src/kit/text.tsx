@@ -138,7 +138,7 @@ export const AnimatedHeading: React.FC<{
 
     return (
       <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start', opacity}}>
-        <BadgePill badge={badge} style={badgeStyle} />
+        <BadgePill badge={badge} accent={theme?.accent} style={badgeStyle} />
         <div style={{...computedTitleStyle, fontVariantNumeric: 'tabular-nums'}}>
           {scrambleString(title, progress, localFrame)}
         </div>
@@ -160,7 +160,7 @@ export const AnimatedHeading: React.FC<{
 
     return (
       <div style={{fontFamily: FONT_STACK, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start', opacity}}>
-        <BadgePill badge={badge} style={badgeStyle} />
+        <BadgePill badge={badge} accent={theme?.accent} style={badgeStyle} />
         <div style={{position: 'relative', transform: `translateX(${jitterX}px)`}}>
           {active && (
             <>
