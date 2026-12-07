@@ -28,3 +28,8 @@ Deterministic, frame-driven Remotion primitives ported from `matinmonshizadeh/an
 - `youtube-clip` — centered 16:9 card over blurred ambient fill (`startFrom?`, `endAt?`, `muted?` (default `true`), `volume?`)
 - `ken-burns` — full-bleed still image with deterministic pan & zoom (`kenBurns?: {fromScale?, toScale?, fromX?, toX?, fromY?, toY?}`)
 - `outro` — radial-gradient closing card
+
+## Audio & Captions (`TimelineSpec`)
+- `audio?: { src, volume }` — optional background music track
+- `voiceover?: { src, volume? }` — optional voiceover track (default `volume: 1`)
+- `captions?: { src?, words?, style?, position?, maxWordsPerLine?, highlightColor? }` — deterministic word-synced overlay (`style`: `'karaoke' | 'pill'`, `position`: `'bottom' | 'center'`). `src` points to a `captions.json` file in `mediaDir` (hydrated into `words` at validate/render time) or `words` can be provided inline.

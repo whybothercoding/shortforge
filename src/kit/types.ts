@@ -74,6 +74,21 @@ export interface SceneSpec {
   };
 }
 
+export interface CaptionWord {
+  word: string;
+  startSec: number;
+  endSec: number;
+}
+
+export interface CaptionsSpec {
+  src?: string;
+  words?: CaptionWord[];
+  style?: 'karaoke' | 'pill';
+  position?: 'bottom' | 'center';
+  maxWordsPerLine?: number;
+  highlightColor?: string;
+}
+
 export interface TimelineSpec {
   fps: number;
   preset?: AspectPreset;
@@ -83,5 +98,10 @@ export interface TimelineSpec {
     src: string;
     volume: number;
   };
+  voiceover?: {
+    src: string;
+    volume?: number;
+  };
+  captions?: CaptionsSpec;
   scenes: SceneSpec[];
 }

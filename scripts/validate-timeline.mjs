@@ -56,6 +56,77 @@ export function validateTimeline(timelinePath, mediaDir) {
     }
   }
 
+  if (timeline.voiceover !== undefined) {
+    if (!timeline.voiceover || typeof timeline.voiceover !== 'object') {
+      errors.push('timeline.voiceover must be an object');
+    } else if (typeof timeline.voiceover.src !== 'string' || timeline.voiceover.src.trim() === '') {
+      errors.push('timeline.voiceover.src must be a non-empty string');
+    } else {
+      const voPath = path.join(mediaDir, timeline.voiceover.src);
+      if (!fs.existsSync(voPath)) {
+        errors.push(`Voiceover file not found: ${voPath}`);
+      }
+    }
+  }
+
+  if (timeline.captions !== undefined) {
+    if (!timeline.captions || typeof timeline.captions !== 'object') {
+      errors.push('timeline.captions must be an object');
+    } else {
+      const c = timeline.captions;
+      if (c.style !== undefined && !['karaoke', 'pill'].includes(c.style)) {
+        errors.push(`timeline.captions.style "${c.style}" must be "karaoke" or "pill"`);
+      }
+      if (c.position !== undefined && !['bottom', 'center'].includes(c.position)) {
+        errors.push(`timeline.captions.position "${c.position}" must be "bottom" or "center"`);
+      }
+
+      let wordsToCheck = c.words;
+      if (c.src !== undefined) {
+        if (typeof c.src !== 'string' || c.src.trim() === '') {
+          errors.push('timeline.captions.src must be a non-empty string');
+        } else {
+          const capPath = path.join(mediaDir, c.src);
+          if (!fs.existsSync(capPath)) {
+            errors.push(`Captions file not found: ${capPath}`);
+          } else {
+            try {
+              const parsed = JSON.parse(fs.readFileSync(capPath, 'utf8'));
+              const extracted = Array.isArray(parsed) ? parsed : parsed?.words;
+              if (!Array.isArray(extracted)) {
+                errors.push(`Captions file ${capPath} must contain a words array`);
+              } else {
+                wordsToCheck = extracted;
+                timeline.captions = {...c, words: extracted};
+              }
+            } catch (err) {
+              errors.push(`Failed to parse captions JSON ${capPath}: ${err.message}`);
+            }
+          }
+        }
+      }
+
+      if (wordsToCheck !== undefined) {
+        if (!Array.isArray(wordsToCheck)) {
+          errors.push('timeline.captions.words must be an array');
+        } else {
+          for (let wi = 0; wi < wordsToCheck.length; wi++) {
+            const w = wordsToCheck[wi];
+            if (
+              !w ||
+              typeof w.word !== 'string' ||
+              typeof w.startSec !== 'number' ||
+              typeof w.endSec !== 'number'
+            ) {
+              errors.push(`timeline.captions.words[${wi}] must have {word, startSec, endSec}`);
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+
   if (!Array.isArray(timeline.scenes) || timeline.scenes.length === 0) {
     errors.push('timeline.scenes must be a non-empty array');
   } else {

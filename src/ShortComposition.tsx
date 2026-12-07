@@ -2,6 +2,7 @@ import React from 'react';
 import {Audio, staticFile} from 'remotion';
 import {TransitionSeries, linearTiming} from '@remotion/transitions';
 import type {TimelineSpec} from './kit/types';
+import {CaptionsOverlay} from './kit/captions';
 import {KenBurnsScene, OutroScene, ReadmeScene, ScreenScene, YoutubeScene} from './kit/frames';
 import {getTransitionPresentation} from './kit/transitions';
 
@@ -13,6 +14,9 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
   return (
     <>
       {timeline.audio?.src && <Audio src={staticFile(timeline.audio.src)} volume={timeline.audio.volume} />}
+      {timeline.voiceover?.src && (
+        <Audio src={staticFile(timeline.voiceover.src)} volume={timeline.voiceover.volume ?? 1} />
+      )}
       <TransitionSeries>
         {timeline.scenes.map((scene) => {
           let content: React.ReactNode = null;
@@ -100,6 +104,7 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
           );
         })}
       </TransitionSeries>
+      {timeline.captions?.words?.length ? <CaptionsOverlay captions={timeline.captions} /> : null}
     </>
   );
 };

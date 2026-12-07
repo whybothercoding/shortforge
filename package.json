@@ -10,7 +10,8 @@
     "validate": "node scripts/validate-timeline.mjs",
     "new-project": "node scripts/new-project.mjs",
     "ingest": "node scripts/ingest.mjs",
-    "studio": "node scripts/studio.mjs"
+    "studio": "node scripts/studio.mjs",
+    "transcribe": "node scripts/transcribe.mjs"
   },
   "keywords": [],
   "type": "module",
