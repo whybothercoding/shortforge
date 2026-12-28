@@ -29,28 +29,7 @@ help:
 	@echo "Variables: P=<slug>  PRESET=9:16|16:9|1:1|4:5  IN=<file>  URL=<url>  NAME=<file>  SECTION=<*start-end>  TEXT=...  FILE=<path>  PROVIDER=auto|edge|mlx|elevenlabs  LANG=en|el  VOICE=<val>  FLAGS=..."
 
 doctor:
-	@missing=0; \
-	check_cmd() { \
-		if command -v "$$1" >/dev/null 2>&1; then \
-			printf "OK       %-16s %s\n" "$$1" "$$(command -v "$$1")"; \
-		else \
-			printf "MISSING  %-16s (%s)\n" "$$1" "$$2"; \
-			missing=1; \
-		fi; \
-	}; \
-	check_cmd node "install Node 24+"; \
-	check_cmd ffmpeg "brew install ffmpeg"; \
-	check_cmd ffprobe "brew install ffmpeg"; \
-	check_cmd yt-dlp "brew install yt-dlp"; \
-	check_cmd uvx "brew install uv"; \
-	check_cmd playwright-cli "install playwright-cli globally"; \
-	if [ -x "$(CHROME)" ]; then \
-		printf "OK       %-16s %s\n" "chrome" "$(CHROME)"; \
-	else \
-		printf "MISSING  %-16s (install Google Chrome at $(CHROME))\n" "chrome"; \
-		missing=1; \
-	fi; \
-	exit $$missing
+	@node scripts/doctor.mjs
 
 typecheck:
 	npm run typecheck

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -135,5 +136,66 @@ describe('resolveProject', () => {
   it('rejects invalid slugs', () => {
     assert.throws(() => resolveProject('../escape'), /Invalid project slug/);
     assert.throws(() => resolveProject('Bad Slug!'), /Invalid project slug/);
+  });
+});
+
+describe('cli', () => {
+  const cliPath = path.join(REPO_ROOT, 'bin', 'shortforge.mjs');
+  const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
+
+  function runCli(args) {
+    return spawnSync(process.execPath, [cliPath, ...args], {encoding: 'utf8'});
+  }
+
+  it('prints updated help output', () => {
+    const res = runCli(['--help']);
+    assert.equal(res.status, 0, res.stderr);
+    for (const token of ['doctor', 'catalog', 'storyboard', 'roughcut', 'render']) {
+      assert.match(res.stdout, new RegExp(`\\b${token}\\b`));
+    }
+  });
+
+  it('prints version for --version and -v', () => {
+    for (const flag of ['--version', '-v']) {
+      const res = runCli([flag]);
+      assert.equal(res.status, 0, res.stderr);
+      assert.equal(res.stdout.trim(), `shortforge ${pkg.version}`);
+    }
+  });
+
+  it('prints the motion kit catalog', () => {
+    const res = runCli(['catalog']);
+    assert.equal(res.status, 0, res.stderr);
+    for (const token of ['hyperframe', 'overlay-wipe', 'definition-card']) {
+      assert.ok(res.stdout.includes(token), `expected catalog to include "${token}"`);
+    }
+  });
+
+  it('supports -h and help <command> for every command without stale usage text', () => {
+    const commands = [
+      'init',
+      'new',
+      'ingest',
+      'jumpcut',
+      'transcribe',
+      'tts',
+      'validate',
+      'storyboard',
+      'roughcut',
+      'studio',
+      'render',
+      'master-audio',
+      'doctor',
+      'catalog',
+    ];
+
+    for (const cmd of commands) {
+      for (const args of [[cmd, '-h'], ['help', cmd]]) {
+        const res = runCli(args);
+        assert.equal(res.status, 0, `${args.join(' ')} failed: ${res.stderr}`);
+        assert.ok(!res.stdout.includes('node scripts/'), `${args.join(' ')} contains stale "node scripts/"`);
+        assert.ok(!res.stdout.includes('out/<slug>.mp4'), `${args.join(' ')} contains stale "out/<slug>.mp4"`);
+      }
+    }
   });
 });

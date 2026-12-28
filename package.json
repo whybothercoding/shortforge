@@ -13,6 +13,7 @@
     "storyboard": "node scripts/storyboard.mjs",
     "roughcut": "node scripts/roughcut.mjs",
     "new-project": "node scripts/new-project.mjs",
+    "doctor": "node scripts/doctor.mjs",
     "ingest": "node scripts/ingest.mjs",
     "studio": "node scripts/studio.mjs",
     "transcribe": "node scripts/transcribe.mjs",

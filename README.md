@@ -251,6 +251,8 @@ Your finished video and QA sheet land in `~/Documents/tools/media/output/<folder
 | --- | --- |
 | `shortforge init [--preset 9:16\|16:9\|1:1\|4:5]` | Initialize `./timeline.json` and `./media/` in the current folder (renders go to the shared output folder) |
 | `shortforge new <slug> [--preset ...]` | Create a new project folder (or `~/Documents/tools/media/output/<slug>/` when inside the repo) |
+| `shortforge doctor` | Verify the local toolchain (`node`, `npx`, `ffmpeg`, `ffprobe`, `yt-dlp`, `uvx`, `playwright-cli`, Chrome) |
+| `shortforge catalog` | Print the motion kit catalog (scene rigs, transitions, text effects, overlays, theming, presets) |
 | `shortforge ingest <screen\|youtube\|web\|audio> [options]` | Normalize or capture media into `media/` |
 | `shortforge jumpcut --input <video> [--dry-run]` | Auto-splice detected silences out of talking-head video |
 | `shortforge transcribe --input <file> [--prompt "..."] [--script <path>] [--trim-silence]` | Generate word-level `captions.json` via `mlx-whisper` |
@@ -262,6 +264,7 @@ Your finished video and QA sheet land in `~/Documents/tools/media/output/<folder
 | `shortforge render [--scene <id>\|--frames <a-b>\|--cached] [--out <path>] [--crf <n>] [--no-master] [--skip-qa]` | Render H.264 MP4 (full, partial, or beat-cached), master audio to `-14 LUFS`, and run `ffprobe` + QA |
 | `shortforge master-audio --video <in> --out <out> [options]` | Standalone `ffmpeg` VO cleanup, sidechain ducking, fade-out, and `-14 LUFS` pass |
 | `shortforge help [command]` | Show top-level or command-specific help (`shortforge <cmd> --help` also works) |
+| `shortforge --version` | Print the ShortForge CLI version (`-v` also works) |
 
 ---
 
