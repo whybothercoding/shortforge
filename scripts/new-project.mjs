@@ -49,7 +49,7 @@ if (values.here) {
 } else {
   const slug = positionals[0];
   if (!slug) {
-    console.error('Usage: node scripts/new-project.mjs <slug> [--preset 9:16|16:9|1:1|4:5] [--here]');
+    console.error('Usage: shortforge new <slug> [--preset 9:16|16:9|1:1|4:5] [--here]');
     process.exit(1);
   }
 

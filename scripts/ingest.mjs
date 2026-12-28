@@ -5,7 +5,7 @@ import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {resolveProject} from './lib/project.mjs';
 
-const USAGE = `Usage: node scripts/ingest.mjs <screen|youtube|web|audio> [options]
+const USAGE = `Usage: shortforge ingest <screen|youtube|web|audio> [options]
 
 Subcommands:
   screen   Normalize screen recording to 30fps H.264/AAC

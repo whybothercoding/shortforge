@@ -29,7 +29,7 @@ if (values.help) {
 
 Options:
   --project <slug>      Target project in $MEDIA_OUTPUT_DIR/<slug>/ (optional)
-  --out <path>          Output MP4 path (default: out/<slug>.mp4)
+  --out <path>          Output MP4 path (default: $MEDIA_OUTPUT_DIR/<slug>/<name>.mp4)
   --crf <n>             H.264 CRF quality (default: 18)
   --scene <id>          Render only a single scene by ID (skips mastering & full QA)
   --frames <start-end>  Render only a frame range (skips mastering & full QA)

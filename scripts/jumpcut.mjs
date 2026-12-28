@@ -5,7 +5,7 @@ import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {resolveProject} from './lib/project.mjs';
 
-const USAGE = `Usage: node scripts/jumpcut.mjs --input <video> [options]
+const USAGE = `Usage: shortforge jumpcut --input <video> [options]
 
 Options:
   --input <path>        Input talking-head video (required)
@@ -16,7 +16,7 @@ Options:
   --pad <sec>           Padding around kept speech segments (default: 0.12)
   --fps <n>             Output frame rate (default: 30)
   --dry-run             Print planned cuts without encoding
-  --help                Show this help
+  -h, --help            Show this help
 `;
 
 const {values} = parseArgs({
@@ -29,7 +29,7 @@ const {values} = parseArgs({
     pad: {type: 'string', default: '0.12'},
     fps: {type: 'string', default: '30'},
     'dry-run': {type: 'boolean', default: false},
-    help: {type: 'boolean', default: false},
+    help: {type: 'boolean', short: 'h', default: false},
   },
 });
 

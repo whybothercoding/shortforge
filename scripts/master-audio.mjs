@@ -3,7 +3,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 
-const USAGE = `Usage: node scripts/master-audio.mjs --video <in> --out <out> [options]
+const USAGE = `Usage: shortforge master-audio --video <in> --out <out> [options]
 
 Options:
   --video <path>         Input rendered MP4 (required)
@@ -15,7 +15,7 @@ Options:
   --vo-volume <n>        Voiceover volume multiplier (default: 1)
   --fade-out <sec>       Music fade-out duration in seconds (default: 1.2)
   --lufs <n>             Target integrated loudness in LUFS (default: -14)
-  --help                 Show this help
+  -h, --help             Show this help
 `;
 
 function probeDurationSec(filePath) {
@@ -129,7 +129,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
       'vo-volume': {type: 'string', default: '1'},
       'fade-out': {type: 'string', default: '1.2'},
       lufs: {type: 'string', default: '-14'},
-      help: {type: 'boolean', default: false},
+      help: {type: 'boolean', short: 'h', default: false},
     },
   });
 

@@ -5,7 +5,7 @@ import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {resolveProject} from './lib/project.mjs';
 
-const USAGE = `Usage: node scripts/transcribe.mjs --input <file> [options]
+const USAGE = `Usage: shortforge transcribe --input <file> [options]
 
 Options:
   --input <path>        Audio/video file to transcribe (required)
@@ -16,7 +16,7 @@ Options:
   --prompt <text>       Optional initial prompt / script text (mutually exclusive with --script)
   --script <path>       Path to UTF-8 script file for initial prompt (mutually exclusive with --prompt)
   --trim-silence        Detect silences via ffmpeg silencedetect
-  --help                Show this help
+  -h, --help            Show this help
 `;
 
 const {values} = parseArgs({
@@ -29,7 +29,7 @@ const {values} = parseArgs({
     prompt: {type: 'string'},
     script: {type: 'string'},
     'trim-silence': {type: 'boolean', default: false},
-    help: {type: 'boolean', default: false},
+    help: {type: 'boolean', short: 'h', default: false},
   },
 });
 
