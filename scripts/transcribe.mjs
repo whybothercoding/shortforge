@@ -9,7 +9,7 @@ const USAGE = `Usage: node scripts/transcribe.mjs --input <file> [options]
 
 Options:
   --input <path>        Audio/video file to transcribe (required)
-  --project <slug>      Target project in projects/<slug>/ (optional)
+  --project <slug>      Target project in $MEDIA_OUTPUT_DIR/shortforge/<slug>/ (optional)
   --out <filename>      Output JSON filename in mediaDir (default: captions.json)
   --model <hf-repo>     Whisper model (default: mlx-community/whisper-large-v3-turbo)
   --language <lang>     Language code (optional, e.g. en, el)

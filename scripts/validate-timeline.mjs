@@ -492,7 +492,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     console.log(`Usage: shortforge validate [options]
 
 Options:
-  --project <slug>  Target project in projects/<slug>/ (optional)
+  --project <slug>  Target project in $MEDIA_OUTPUT_DIR/shortforge/<slug>/ (optional)
   -h, --help        Show this help`);
     process.exit(0);
   }

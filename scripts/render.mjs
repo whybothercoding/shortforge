@@ -28,7 +28,7 @@ if (values.help) {
   console.log(`Usage: shortforge render [options]
 
 Options:
-  --project <slug>      Target project in projects/<slug>/ (optional)
+  --project <slug>      Target project in $MEDIA_OUTPUT_DIR/shortforge/<slug>/ (optional)
   --out <path>          Output MP4 path (default: out/<slug>.mp4)
   --crf <n>             H.264 CRF quality (default: 18)
   --scene <id>          Render only a single scene by ID (skips mastering & full QA)

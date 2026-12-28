@@ -28,7 +28,7 @@ if (values.help) {
 Options:
   --input <path>     Source video file (required unless --apply contains input)
   --captions <path>  Optional word-level captions.json (defaults to media/captions.json)
-  --project <slug>   Target project in projects/<slug>/ (optional)
+  --project <slug>   Target project in $MEDIA_OUTPUT_DIR/shortforge/<slug>/ (optional)
   --port <n>         Local server port (default: 4173)
   --apply <json>     Headless mode: splice segments from an existing roughcut.json
   --name <file>      Output filename in media/ (default: roughcut.mp4)

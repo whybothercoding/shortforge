@@ -12,7 +12,7 @@ help:
 	@echo "ShortForge Make Shortcuts:"
 	@echo "  make doctor                                  Verify local toolchain"
 	@echo "  make typecheck                               Run TypeScript check"
-	@echo "  make new P=<slug> [PRESET=9:16]              Scaffold projects/<slug>/"
+	@echo "  make new P=<slug> [PRESET=9:16]              Scaffold <slug> in shared output root"
 	@echo "  make validate [P=<slug>]                     Validate timeline.json"
 	@echo "  make storyboard [P=<slug>]                   Generate per-scene stills & HTML storyboard"
 	@echo "  make roughcut IN=<file> [P=<slug>]           Launch local rough-cut player"

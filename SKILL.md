@@ -1,3 +1,8 @@
+---
+name: shortforge
+description: Produce deterministic local videos using ShortForge (Remotion rigs, optional on-demand HyperFrames HTML/CSS/GSAP beats, ffmpeg mastering, whisper transcription, TTS, storyboard, roughcut player, and beat-cached renders). Use when creating, editing, storyboarding, or rendering a ShortForge video project.
+---
+
 # ShortForge Agent Skill
 
 Deterministic, local-first video production workflow combining **Remotion** scene rigs, optional **HyperFrames** HTML/CSS/GSAP beats, **FFmpeg** mastering/concat, **mlx-whisper** transcription, and **mlx-audio / edge-tts** voiceovers.
@@ -35,14 +40,14 @@ Renders and storyboards land in `$MEDIA_OUTPUT_DIR/shortforge/<slug>/out/` (defa
    - Headless splice: `shortforge roughcut --apply roughcut.json --name roughcut.mp4`
 4. **Author `timeline.json`**:
    - Use built-in Remotion scene rigs from `src/kit/CATALOG.md` for repeatable beats.
-   - Use `type: "hyperframe"` with `html: "beats/<name>/index.html"` for bespoke HTML/CSS/GSAP/Three.js motion beats. HyperFrames beats are auto-rendered and cached into `media/.hyperframes/` before `studio`, `storyboard`, and `render`.
+   - Use `type: "hyperframe"` with `html: "beats/<name>/index.html"` for bespoke HTML/CSS/GSAP/Three.js motion beats. `npx --yes hyperframes render` runs on demand (no pre-install required; zero overhead if unused) and caches outputs into `media/.hyperframes/` before `studio`, `storyboard`, and `render`.
 5. **Validate**: `shortforge validate` (must pass before rendering).
 6. **Pre-render storyboard**: `shortforge storyboard` — generates per-scene midpoint stills, a tiled contact sheet (`<slug>-storyboard.jpg`), and a visual HTML review board (`<slug>-storyboard.html`) before committing to a full MP4 render.
 7. **Iterate on single beats**:
    - `shortforge render --scene <id>` (renders only that scene, skips mastering/QA)
    - `shortforge render --frames <start>-<end>`
 8. **Final render**:
-   - `shortforge render --cached` (caches unchanged beat groups separated by transition-free boundaries, concats via `ffmpeg`, masters audio to `-14 LUFS`, runs `ffprobe` + 3×2 QA contact sheet)
+   - `shortforge render --cached` (caches unchanged beat groups; adjacent scenes linked by `transitionAfter` are grouped together while hard cuts split groups; concats via `ffmpeg`, masters audio to `-14 LUFS`, runs `ffprobe` + 3×2 QA contact sheet)
    - Or `shortforge render` for a clean full render.
 
 ## Rules

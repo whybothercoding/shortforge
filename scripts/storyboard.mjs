@@ -20,7 +20,7 @@ if (values.help) {
   console.log(`Usage: shortforge storyboard [options]
 
 Options:
-  --project <slug>  Target project in projects/<slug>/ (optional)
+  --project <slug>  Target project in $MEDIA_OUTPUT_DIR/shortforge/<slug>/ (optional)
   --out <dir>       Output directory for per-scene stills (default: <outDir>/storyboard)
   -h, --help        Show this help`);
   process.exit(0);

@@ -11,7 +11,7 @@ Author a declarative `timeline.json` in any folder, ingest or synthesize your me
 ### Deterministic Motion Kit (`src/kit/`)
 All animations are strictly frame-driven (`useCurrentFrame()`, `interpolate()`, `spring()`, `presentationProgress`) — no wall-clock timers or CSS `@keyframes`. See [src/kit/CATALOG.md](src/kit/CATALOG.md) for the full schema.
 
-- **10 Scene Rigs**: `screen`, `github-readme`, `youtube-clip`, `ken-burns`, `kinetic-type`, `bullet-panel`, `split-screen`, `metric-card`, `video-bg`, `outro`
+- **11 Scene Rigs**: `screen`, `github-readme`, `youtube-clip`, `ken-burns`, `kinetic-type`, `bullet-panel`, `split-screen`, `metric-card`, `video-bg`, `outro`, `hyperframe` (hybrid HTML/CSS/GSAP beats via HyperFrames)
 - **7 Transitions**: `overlay-wipe`, `portal-zoom`, `flash`, `tile-dissolve`, `elastic-slide`, `blur-crossfade`, `flip-card`
 - **6 Text Effects**: `slide-up`, `curtain-reveal`, `scramble-text`, `glitch-text`, `word-pop`, `typewriter`
 - **3 Floating Overlays**: `definition-card`, `chat-card`, `notification-stack`
@@ -25,6 +25,10 @@ All animations are strictly frame-driven (`useCurrentFrame()`, `interpolate()`, 
 - **Transcription (`transcribe`)**: Generate word-level `captions.json` locally via `mlx-whisper`, with optional `--prompt` / `--script` spelling guidance.
 - **Multi-Provider TTS (`tts`)**: Synthesize voiceovers locally via `mlx-audio` (Chatterbox Multilingual voice cloning in English, Greek, etc.), `edge-tts` neural voices, or ElevenLabs (`ELEVENLABS_API_KEY`).
 - **Mastering & QA (`render` / `master-audio`)**: High-pass + compression on VO, sidechain music ducking, fade-out, `-14 LUFS` loudness normalization, `ffprobe` codec/resolution/duration checks, and a 3×2 QA contact sheet (`<slug>-qa-sheet.jpg`).
+- **Pre-Render Storyboard (`storyboard`)**: Midpoint JPEG stills per scene, tiled contact sheet (`<slug>-storyboard.jpg`), and a self-contained HTML review board (`<slug>-storyboard.html`) before committing to a full render.
+- **Beat-Cached & Partial Renders (`render --scene | --frames | --cached`)**: Iterate on single beats or reuse cached transition-safe beat groups via `ffmpeg` concat.
+- **Reusable Rough-Cut Player (`roughcut`)**: Local HTTP player with transcript keep/cut toggling, keyboard shortcuts, and headless `--apply` splicing via `ffmpeg`.
+- **Agent Skill (`SKILL.md`)**: Ready-to-use end-to-end deterministic workflow instructions for coding agents.
 
 ---
 
@@ -82,9 +86,12 @@ shortforge init --preset 9:16
 ```
 
 This creates:
-- `timeline.json` (starter timeline)
+- `raw/` (untouched source recordings & voice memos)
+- `references/` (style references, screenshots, inspiration clips)
+- `b-roll/` (downloaded or captured B-roll before normalization)
+- `beats/` (optional HyperFrames HTML/CSS/GSAP beat folders)
 - `media/` (your normalized video, audio, image, and `captions.json` assets)
-- `out/` (rendered MP4s and QA contact sheets; in a local folder this stays in the shared output folder instead)
+- `timeline.json` (starter timeline)
 
 Supported presets: `9:16` (default), `16:9`, `1:1`, `4:5`.
 
@@ -213,17 +220,23 @@ Edit `timeline.json` using any combination of scene rigs, transitions, text effe
 }
 ```
 
-### Step 6: Validate, Preview, and Render
+### Step 6: Validate, Storyboard, Preview, and Render
 
 ```bash
 # Check schema, media files, and caption hydration
 shortforge validate
 
+# Generate per-scene midpoint stills + contact sheet + HTML storyboard
+shortforge storyboard
+
 # Open interactive Remotion Studio preview
 shortforge studio
 
-# Render H.264 MP4, master audio to -14 LUFS, and run ffprobe + contact-sheet QA
-shortforge render
+# Iterate on a single beat
+shortforge render --scene demo
+
+# Render H.264 MP4 (or add --cached to reuse unchanged beat groups), master audio to -14 LUFS, and run QA
+shortforge render --cached
 ```
 
 Your finished video and QA sheet land in `tools/media/output/shortforge/<folder-name>/out/`:
@@ -243,8 +256,10 @@ Your finished video and QA sheet land in `tools/media/output/shortforge/<folder-
 | `shortforge transcribe --input <file> [--prompt "..."] [--script <path>] [--trim-silence]` | Generate word-level `captions.json` via `mlx-whisper` |
 | `shortforge tts --text "..." \| --file <path> [--provider auto\|edge\|mlx\|elevenlabs] [--lang en\|el]` | Synthesize voiceover audio into `media/` |
 | `shortforge validate [--project <slug>]` | Validate `timeline.json`, media paths, and hydrate `captions.src` |
+| `shortforge storyboard [--out <dir>]` | Render per-scene midpoint stills, contact sheet, and HTML storyboard |
+| `shortforge roughcut --input <video> [--apply <json>]` | Launch local rough-cut player or splice segments headlessly into `media/` |
 | `shortforge studio [--project <slug>]` | Launch Remotion Studio with the project's `media/` and `timeline.json` |
-| `shortforge render [--out <path>] [--crf <n>] [--no-master] [--skip-qa]` | Render H.264 MP4, master audio to `-14 LUFS`, and run `ffprobe` + contact-sheet QA |
+| `shortforge render [--scene <id>\|--frames <a-b>\|--cached] [--out <path>] [--crf <n>] [--no-master] [--skip-qa]` | Render H.264 MP4 (full, partial, or beat-cached), master audio to `-14 LUFS`, and run `ffprobe` + QA |
 | `shortforge master-audio --video <in> --out <out> [options]` | Standalone `ffmpeg` VO cleanup, sidechain ducking, fade-out, and `-14 LUFS` pass |
 | `shortforge help [command]` | Show top-level or command-specific help (`shortforge <cmd> --help` also works) |
 
@@ -255,13 +270,15 @@ Your finished video and QA sheet land in `tools/media/output/shortforge/<folder-
 ```text
 shortforge/
 ├── bin/shortforge.mjs        # Global CLI dispatcher
-├── scripts/                  # Pipeline scripts (ingest, jumpcut, transcribe, tts, validate, studio, render, master-audio)
-│   └── lib/project.mjs       # Directory-aware project & Remotion path resolution
+├── scripts/                  # Pipeline scripts (ingest, jumpcut, transcribe, tts, roughcut, validate, storyboard, studio, render, master-audio)
+│   └── lib/                  # Project resolution, frame/beat math, HyperFrames adapter, rough-cut player UI
 ├── src/
 │   ├── kit/                  # Deterministic Remotion motion kit + CATALOG.md
 │   ├── ShortComposition.tsx  # Main Remotion composition
 │   ├── Root.tsx              # Composition registration
-│   └── timeline.json         # Built-in demo timeline (with assets in public/)
+│   └── timeline.json         # Self-contained built-in demo timeline
+├── test/                     # node:test unit tests
+├── SKILL.md                  # Reusable agent workflow instructions
 ├── Makefile                  # Repo-local shortcuts (make doctor, make render, ...)
 └── package.json
 ```

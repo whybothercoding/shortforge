@@ -18,7 +18,7 @@ if (values.help) {
   console.log(`Usage: shortforge studio [options]
 
 Options:
-  --project <slug>  Target project in projects/<slug>/ (optional)
+  --project <slug>  Target project in $MEDIA_OUTPUT_DIR/shortforge/<slug>/ (optional)
   -h, --help        Show this help`);
   process.exit(0);
 }

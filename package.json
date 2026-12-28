@@ -2,12 +2,11 @@
   "name": "shortforge",
   "version": "1.0.0",
   "description": "Local, agent-driven video production kit and CLI built on Remotion, ffmpeg, yt-dlp, playwright-cli, mlx-whisper, and mlx-audio",
-  "main": "index.js",
   "bin": {
     "shortforge": "./bin/shortforge.mjs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "render": "node scripts/render.mjs",
     "validate": "node scripts/validate-timeline.mjs",

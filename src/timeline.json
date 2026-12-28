@@ -1,74 +1,94 @@
 {
   "fps": 30,
-  "width": 1080,
-  "height": 1920,
-  "audio": {
-    "src": "music.m4a",
-    "volume": 0.9
+  "preset": "9:16",
+  "theme": {
+    "mode": "dark",
+    "accent": "#38bdf8",
+    "accentSecondary": "#6366f1",
+    "radius": "rounded"
   },
   "scenes": [
     {
-      "id": "hook-screen",
-      "type": "screen",
-      "src": "screen.mp4",
-      "durationFrames": 135,
-      "title": "Agent-Driven Editing",
-      "subtitle": "Screen recording -> 9:16 short",
-      "badge": "01 · SCREEN CAPTURE",
-      "textEffect": "scramble-text",
-      "zoom": {
-        "from": 1.65,
-        "to": 2.35,
-        "originX": 52,
-        "originY": 44
+      "id": "hook-kinetic",
+      "type": "kinetic-type",
+      "durationFrames": 75,
+      "badge": "01 · SHORTFORGE",
+      "kinetic": {
+        "kicker": "LOCAL VIDEO ENGINE",
+        "lines": ["Declarative", "Agent-Driven", "Motion"],
+        "highlightWord": "Motion",
+        "align": "left"
       },
       "transitionAfter": {
         "type": "overlay-wipe",
-        "durationFrames": 18
+        "durationFrames": 15
       }
     },
     {
-      "id": "ref-readme",
-      "type": "github-readme",
-      "src": "github-readme.png",
-      "url": "github.com/matinmonshizadeh/animation-handbook",
-      "durationFrames": 135,
-      "title": "176 Web Animations",
-      "subtitle": "matinmonshizadeh/animation-handbook",
-      "badge": "02 · GITHUB REFERENCE",
-      "textEffect": "curtain-reveal",
-      "tilt25d": true,
-      "scroll": {
-        "fromY": -40,
-        "toY": -1350
-      },
+      "id": "workflow-bullets",
+      "type": "bullet-panel",
+      "durationFrames": 90,
+      "badge": "02 · PIPELINE",
+      "title": "Hybrid Workflow",
+      "subtitle": "Remotion rigs + HyperFrames beats",
+      "textEffect": "slide-up",
+      "bullets": [
+        {
+          "icon": "01",
+          "text": "Validate & Storyboard",
+          "subtext": "Midpoint stills + HTML board before render",
+          "revealAtFrame": 6
+        },
+        {
+          "icon": "02",
+          "text": "Beat-Cached Renders",
+          "subtext": "Re-render only changed beats via --cached",
+          "revealAtFrame": 20
+        },
+        {
+          "icon": "03",
+          "text": "Master & Verify",
+          "subtext": "-14 LUFS audio + ffprobe QA sheet",
+          "revealAtFrame": 34
+        }
+      ],
       "transitionAfter": {
         "type": "portal-zoom",
-        "durationFrames": 18
+        "durationFrames": 15
       }
     },
     {
-      "id": "ref-youtube",
-      "type": "youtube-clip",
-      "src": "yt-ref.mp4",
-      "durationFrames": 126,
-      "title": "External B-Roll Clip",
-      "subtitle": "yt-dlp section slice -> 9:16 card",
-      "badge": "03 · YOUTUBE REFERENCE",
-      "textEffect": "slide-up",
+      "id": "metric-proof",
+      "type": "metric-card",
+      "durationFrames": 75,
+      "badge": "03 · DETERMINISTIC",
+      "metric": {
+        "value": 100,
+        "suffix": "%",
+        "label": "Frame-Accurate Local Pipeline",
+        "delta": "Zero SaaS · $0"
+      },
+      "overlay": {
+        "kind": "definition-card",
+        "term": "beat",
+        "definition": "An isolated scene group cached independently for fast revisions.",
+        "position": "bottom",
+        "startFrame": 12,
+        "endFrame": 63
+      },
       "transitionAfter": {
-        "type": "tile-dissolve",
-        "durationFrames": 18
+        "type": "flash",
+        "durationFrames": 12
       }
     },
     {
       "id": "outro-card",
       "type": "outro",
-      "durationFrames": 78,
-      "title": "src/kit + timeline.json",
-      "subtitle": "100% local · $0 SaaS · frame-accurate",
-      "badge": "MOTION KIT READY",
-      "textEffect": "glitch-text"
+      "durationFrames": 60,
+      "title": "shortforge render --cached",
+      "subtitle": "src/kit + timeline.json + beats/",
+      "badge": "READY FOR AGENTS",
+      "textEffect": "word-pop"
     }
   ]
 }
