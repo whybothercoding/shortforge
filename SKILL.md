@@ -22,7 +22,7 @@ Created by `shortforge init` (in the current folder) or `shortforge new <slug>`:
 └── timeline.json
 ```
 
-Renders and storyboards land in `$MEDIA_OUTPUT_DIR/shortforge/<slug>/out/` (default `../output/shortforge/<slug>/out/`).
+Renders and storyboards land in `$MEDIA_OUTPUT_DIR/<slug>/` (default `~/Documents/tools/media/output/<slug>/`).
 
 ## Predictable Workflow
 

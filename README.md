@@ -74,9 +74,9 @@ shortforge help
 
 ## Usage Guide (Step-by-Step)
 
-You can run `shortforge` inside **any directory** — it reads `./timeline.json` and `./media/` in your current working directory. Renders always land in the shared output folder `tools/media/output/shortforge/<folder-name>/out/` (override the root with `$MEDIA_OUTPUT_DIR`, one render with `--out`).
+You can run `shortforge` inside **any directory** — it reads `./timeline.json` and `./media/` in your current working directory. Renders always land in the shared output folder `~/Documents/tools/media/output/<folder-name>/` (override the root with `$MEDIA_OUTPUT_DIR`, one render with `--out`).
 
-> Inside the ShortForge repo itself, you can also pass `--project <slug>` to manage projects under `tools/media/output/shortforge/<slug>/`, or omit it to use the built-in `src/timeline.json` + `public/` demo.
+> Inside the ShortForge repo itself, you can also pass `--project <slug>` to manage projects under `~/Documents/tools/media/output/<slug>/`, or omit it to use the built-in `src/timeline.json` demo.
 
 ### Step 1: Initialize a Project Folder
 
@@ -239,7 +239,7 @@ shortforge render --scene demo
 shortforge render --cached
 ```
 
-Your finished video and QA sheet land in `tools/media/output/shortforge/<folder-name>/out/`:
+Your finished video and QA sheet land in `~/Documents/tools/media/output/<folder-name>/`:
 - `<folder-name>.mp4` (or pass `--out path/to/final.mp4`)
 - `<folder-name>-qa-sheet.jpg` (3×2 frame contact sheet)
 
@@ -250,7 +250,7 @@ Your finished video and QA sheet land in `tools/media/output/shortforge/<folder-
 | Command | Purpose |
 | --- | --- |
 | `shortforge init [--preset 9:16\|16:9\|1:1\|4:5]` | Initialize `./timeline.json` and `./media/` in the current folder (renders go to the shared output folder) |
-| `shortforge new <slug> [--preset ...]` | Create a new project folder (or `tools/media/output/shortforge/<slug>/` when inside the repo) |
+| `shortforge new <slug> [--preset ...]` | Create a new project folder (or `~/Documents/tools/media/output/<slug>/` when inside the repo) |
 | `shortforge ingest <screen\|youtube\|web\|audio> [options]` | Normalize or capture media into `media/` |
 | `shortforge jumpcut --input <video> [--dry-run]` | Auto-splice detected silences out of talking-head video |
 | `shortforge transcribe --input <file> [--prompt "..."] [--script <path>] [--trim-silence]` | Generate word-level `captions.json` via `mlx-whisper` |

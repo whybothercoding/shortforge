@@ -9,7 +9,7 @@ const USAGE = `Usage: node scripts/jumpcut.mjs --input <video> [options]
 
 Options:
   --input <path>        Input talking-head video (required)
-  --project <slug>      Target project in $MEDIA_OUTPUT_DIR/shortforge/<slug>/ (optional)
+  --project <slug>      Target project in $MEDIA_OUTPUT_DIR/<slug>/ (optional)
   --name <filename>     Output filename in mediaDir (default: <basename>-cut.mp4)
   --noise <dB>          Silence threshold (default: -35dB)
   --min-silence <sec>   Minimum silence duration in seconds (default: 0.55)

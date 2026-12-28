@@ -128,7 +128,8 @@ describe('resolveProject', () => {
     const nested = resolveProject('acme/launch-short');
     assert.equal(nested.slug, 'acme/launch-short');
     assert.equal(nested.dir, path.join(OUTPUT_ROOT, 'acme', 'launch-short'));
-    assert.equal(nested.defaultOutFile, path.join(OUTPUT_ROOT, 'acme', 'launch-short', 'out', 'launch-short.mp4'));
+    assert.equal(nested.outDir, nested.dir);
+    assert.equal(nested.defaultOutFile, path.join(OUTPUT_ROOT, 'acme', 'launch-short', 'launch-short.mp4'));
   });
 
   it('rejects invalid slugs', () => {

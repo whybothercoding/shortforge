@@ -28,7 +28,7 @@ const USAGE = `Usage: shortforge <command> [options]
 
 Commands:
   init [--preset 9:16|16:9|1:1|4:5]   Initialize a project in the current folder
-  new <slug> [--preset ...]          Create a new project folder (or $MEDIA_OUTPUT_DIR/shortforge/<slug> in repo)
+  new <slug> [--preset ...]          Create a new project folder (or $MEDIA_OUTPUT_DIR/<slug> in repo)
   ingest <screen|youtube|web|audio>  Normalize or capture media into media/
   jumpcut --input <video>            Auto-splice silences out of talking-head video
   transcribe --input <file>          Generate word-level captions.json via mlx-whisper

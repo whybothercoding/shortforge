@@ -69,7 +69,7 @@ if (values.here) {
       mediaDir: path.join(dir, 'media'),
       beatsDir: path.join(dir, 'beats'),
       cacheDir: path.join(dir, '.cache'),
-      outDir: path.join(OUTPUT_ROOT, slug, 'out'),
+      outDir: path.join(OUTPUT_ROOT, slug),
     };
     subtitle = 'Ready for media in media/';
   }

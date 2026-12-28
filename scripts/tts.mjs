@@ -17,7 +17,7 @@ Options:
   --file <path>        Path to UTF-8 text file to synthesize (mutually exclusive with --text)
   --provider <name>    TTS backend: auto | edge | mlx | elevenlabs (default: auto)
                        auto uses mlx when --voice is a local file or voices/default.wav exists, else edge
-  --project <slug>     Target project in $MEDIA_OUTPUT_DIR/shortforge/<slug>/ (default: public/)
+  --project <slug>     Target project in $MEDIA_OUTPUT_DIR/<slug>/ (default: public/)
   --name <filename>    Output filename inside mediaDir (default: vo.wav)
   --lang <code>        Language code (default: en; e.g. el for Greek)
   --speed <number>     Speech tempo multiplier 0.5–2.0 (default: 1.0)
