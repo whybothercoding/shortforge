@@ -20,12 +20,12 @@ const OverlayWipePresentation: React.FC<TransitionPresentationComponentProps<Wip
   const color = passedProps.color ?? '#7c3aed';
   const secondaryColor = passedProps.secondaryColor ?? '#06b6d4';
   const show = isEntering ? presentationProgress >= 0.48 : presentationProgress < 0.48;
-  const panelX = interpolate(presentationProgress, [0, 0.5, 1], [-105, 0, 105]);
+  const panelX = interpolate(presentationProgress, [0, 0.5, 1], [-120, 0, 120]);
 
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{opacity: show ? 1 : 0}}>{children}</AbsoluteFill>
-      {isEntering && (
+      {isEntering && presentationProgress > 0 && presentationProgress < 1 && (
         <AbsoluteFill
           style={{
             background: `linear-gradient(135deg, ${color}, ${secondaryColor})`,
@@ -231,7 +231,7 @@ const BlurCrossfadePresentation: React.FC<TransitionPresentationComponentProps<E
     : interpolate(presentationProgress, [0, 1], [0, 18], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 
   return (
-    <AbsoluteFill style={{opacity, filter: `blur(${blur.toFixed(2)}px)`}}>
+    <AbsoluteFill style={{opacity, filter: blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : undefined}}>
       {children}
     </AbsoluteFill>
   );

@@ -17,6 +17,8 @@ const COMMANDS = {
   transcribe: {script: 'scripts/transcribe.mjs', prependArgs: []},
   tts: {script: 'scripts/tts.mjs', prependArgs: []},
   validate: {script: 'scripts/validate-timeline.mjs', prependArgs: []},
+  storyboard: {script: 'scripts/storyboard.mjs', prependArgs: []},
+  roughcut: {script: 'scripts/roughcut.mjs', prependArgs: []},
   studio: {script: 'scripts/studio.mjs', prependArgs: []},
   render: {script: 'scripts/render.mjs', prependArgs: []},
   'master-audio': {script: 'scripts/master-audio.mjs', prependArgs: []},
@@ -32,8 +34,10 @@ Commands:
   transcribe --input <file>          Generate word-level captions.json via mlx-whisper
   tts --text "..." | --file <path>   Synthesize voiceover audio into media/
   validate                           Validate timeline.json and media paths
+  storyboard [--out <dir>]           Render per-scene stills, contact sheet, and HTML storyboard
+  roughcut --input <video>           Open reusable rough-cut player (or --apply <json> to splice)
   studio                             Launch Remotion Studio preview
-  render [--out <path>]              Render MP4, master audio (-14 LUFS), and run QA
+  render [--scene|--frames|--cached] Render MP4 (full, partial, or beat-cached), master, and QA
   master-audio --video <in> --out <out>  Standalone audio mastering pass
   help [command]                     Show this help or help for a command
 

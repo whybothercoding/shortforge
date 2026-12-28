@@ -1,9 +1,12 @@
 import {spawnSync} from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
+import {prepareHyperframeBeats} from './lib/hyperframes.mjs';
 import {CHROME_EXECUTABLE, REMOTION_BIN, REPO_ROOT, resolveDimensions, resolveProject} from './lib/project.mjs';
+import {computeBeatGroups, computeSceneRanges} from './lib/timeline-frames.mjs';
 import {masterAudio, measureLoudness} from './master-audio.mjs';
 import {validateTimeline} from './validate-timeline.mjs';
 
@@ -12,6 +15,9 @@ const {values} = parseArgs({
     project: {type: 'string'},
     out: {type: 'string'},
     crf: {type: 'string', default: '18'},
+    scene: {type: 'string'},
+    frames: {type: 'string'},
+    cached: {type: 'boolean', default: false},
     'skip-qa': {type: 'boolean', default: false},
     'no-master': {type: 'boolean', default: false},
     help: {type: 'boolean', short: 'h', default: false},
@@ -22,19 +28,75 @@ if (values.help) {
   console.log(`Usage: shortforge render [options]
 
 Options:
-  --project <slug>  Target project in projects/<slug>/ (optional)
-  --out <path>      Output MP4 path (default: out/<slug>.mp4)
-  --crf <n>         H.264 CRF quality (default: 18)
-  --no-master       Skip ffmpeg audio mastering pass
-  --skip-qa         Skip ffprobe and contact-sheet QA checks
-  -h, --help        Show this help`);
+  --project <slug>      Target project in projects/<slug>/ (optional)
+  --out <path>          Output MP4 path (default: out/<slug>.mp4)
+  --crf <n>             H.264 CRF quality (default: 18)
+  --scene <id>          Render only a single scene by ID (skips mastering & full QA)
+  --frames <start-end>  Render only a frame range (skips mastering & full QA)
+  --cached              Cache and reuse unchanged beat groups via ffmpeg concat
+  --no-master           Skip ffmpeg audio mastering pass
+  --skip-qa             Skip ffprobe and contact-sheet QA checks
+  -h, --help            Show this help`);
   process.exit(0);
 }
 
-const project = resolveProject(values.project);
-const outFile = values.out ? path.resolve(values.out) : project.defaultOutFile;
+if (values.scene && values.frames) {
+  console.error('Pass either --scene or --frames, not both.');
+  process.exit(1);
+}
 
-const validation = validateTimeline(project.timelinePath, project.mediaDir);
+if (values.cached && (values.scene || values.frames)) {
+  console.error('--cached cannot be combined with --scene or --frames.');
+  process.exit(1);
+}
+
+function fileStatKey(mediaDir, relPath) {
+  if (!relPath) return null;
+  const full = path.join(mediaDir, relPath);
+  if (!fs.existsSync(full)) return {relPath, missing: true};
+  const st = fs.statSync(full);
+  return {relPath, size: st.size, mtimeMs: st.mtimeMs};
+}
+
+function computeGroupHash(timeline, group, mediaDir) {
+  const hash = crypto.createHash('sha256');
+  const dims = resolveDimensions(timeline);
+  const mediaKeys = [];
+
+  if (timeline.brandLogo?.src) mediaKeys.push(fileStatKey(mediaDir, timeline.brandLogo.src));
+  if (timeline.faceBubble?.src) mediaKeys.push(fileStatKey(mediaDir, timeline.faceBubble.src));
+  if (timeline.captions?.src) mediaKeys.push(fileStatKey(mediaDir, timeline.captions.src));
+
+  for (const scene of group.scenes) {
+    if (scene.src) mediaKeys.push(fileStatKey(mediaDir, scene.src));
+    if (Array.isArray(scene.panels)) {
+      for (const p of scene.panels) {
+        if (p?.src) mediaKeys.push(fileStatKey(mediaDir, p.src));
+      }
+    }
+  }
+
+  hash.update(
+    JSON.stringify({
+      crf: values.crf,
+      fps: timeline.fps,
+      width: dims.width,
+      height: dims.height,
+      theme: timeline.theme ?? null,
+      brandLogo: timeline.brandLogo ?? null,
+      faceBubble: timeline.faceBubble ?? null,
+      captions: timeline.captions
+        ? {...timeline.captions, words: timeline.captions.words?.length ?? 0}
+        : null,
+      scenes: group.scenes,
+      media: mediaKeys,
+    }),
+  );
+  return hash.digest('hex').slice(0, 12);
+}
+
+const project = resolveProject(values.project);
+const validation = validateTimeline(project.timelinePath, project.mediaDir, project.dir);
 if (!validation.ok) {
   console.error(`Validation failed for ${project.timelinePath}:`);
   for (const err of validation.errors) {
@@ -43,34 +105,117 @@ if (!validation.ok) {
   process.exit(1);
 }
 
-const {timeline, summary} = validation;
+const {summary} = validation;
+const timeline = prepareHyperframeBeats(validation.timeline, project);
+const isPartial = Boolean(values.scene || values.frames);
+
+let frameRangeArg = null;
+let outFile = values.out ? path.resolve(values.out) : project.defaultOutFile;
+const slugBase = project.slug.split('/').pop();
+
+if (values.scene) {
+  const ranges = computeSceneRanges(timeline);
+  const match = ranges.scenes.find((s) => s.id === values.scene);
+  if (!match) {
+    const validIds = ranges.scenes.map((s) => s.id).join(', ');
+    console.error(`Scene "${values.scene}" not found. Available scenes: ${validIds}`);
+    process.exit(1);
+  }
+  frameRangeArg = `${match.startFrame}-${match.endFrame}`;
+  if (!values.out) {
+    outFile = path.join(project.outDir, `${slugBase}-scene-${match.id}.mp4`);
+  }
+  console.log(`[render] scene "${match.id}" frames ${frameRangeArg} -> ${outFile}`);
+} else if (values.frames) {
+  const m = /^(\d+)-(\d+)$/.exec(values.frames.trim());
+  if (!m) {
+    console.error(`Invalid --frames value "${values.frames}". Expected "<start>-<end>" (e.g. 0-89).`);
+    process.exit(1);
+  }
+  const start = Number(m[1]);
+  const end = Number(m[2]);
+  if (start > end) {
+    console.error(`Invalid --frames range: start (${start}) must be <= end (${end}).`);
+    process.exit(1);
+  }
+  frameRangeArg = `${start}-${end}`;
+  if (!values.out) {
+    outFile = path.join(project.outDir, `${slugBase}-frames-${frameRangeArg}.mp4`);
+  }
+  console.log(`[render] frames ${frameRangeArg} -> ${outFile}`);
+}
+
 fs.mkdirSync(path.dirname(outFile), {recursive: true});
 fs.mkdirSync(project.outDir, {recursive: true});
 
-const tmpPropsPath = path.join(os.tmpdir(), `shortforge-props-${project.slug}-${process.pid}.json`);
+const tmpPropsPath = path.join(os.tmpdir(), `shortforge-props-${slugBase}-${process.pid}.json`);
 fs.writeFileSync(tmpPropsPath, JSON.stringify({timeline}), 'utf8');
 
-const shouldMaster = !values['no-master'] && Boolean(timeline.audio?.src || timeline.voiceover?.src);
+const shouldMaster =
+  !isPartial && !values['no-master'] && Boolean(timeline.audio?.src || timeline.voiceover?.src);
 const rawRenderOut = shouldMaster
-  ? path.join(project.outDir, `.${project.slug}-raw-${process.pid}.mp4`)
+  ? path.join(project.outDir, `.${slugBase}-raw-${process.pid}.mp4`)
   : outFile;
 
-try {
+function renderRangeTo(destPath, range) {
   const renderArgs = [
     'render',
     'src/index.ts',
     'ShortVideo',
-    rawRenderOut,
+    destPath,
     '--codec=h264',
     `--crf=${values.crf}`,
     `--public-dir=${project.mediaDir}`,
     `--props=${tmpPropsPath}`,
     `--browser-executable=${CHROME_EXECUTABLE}`,
   ];
-
+  if (range) {
+    renderArgs.push(`--frames=${range}`);
+  }
   const renderRes = spawnSync(REMOTION_BIN, renderArgs, {cwd: REPO_ROOT, stdio: 'inherit'});
   if (renderRes.status !== 0) {
     process.exit(renderRes.status ?? 1);
+  }
+}
+
+const concatListPath = path.join(os.tmpdir(), `shortforge-concat-${slugBase}-${process.pid}.txt`);
+
+try {
+  if (values.cached) {
+    const groups = computeBeatGroups(timeline);
+    const beatCacheDir = path.join(project.cacheDir, 'beats');
+    fs.mkdirSync(beatCacheDir, {recursive: true});
+
+    const cachedFiles = [];
+    for (const group of groups) {
+      const hash = computeGroupHash(timeline, group, project.mediaDir);
+      const safeId = group.id.replace(/[^a-zA-Z0-9-_]/g, '_');
+      const cacheFile = path.join(beatCacheDir, `${safeId}-${hash}.mp4`);
+      if (fs.existsSync(cacheFile) && fs.statSync(cacheFile).size > 0) {
+        console.log(`[beat-cache] hit: ${group.id} (frames ${group.startFrame}-${group.endFrame})`);
+      } else {
+        console.log(`[beat-cache] render: ${group.id} (frames ${group.startFrame}-${group.endFrame})`);
+        renderRangeTo(cacheFile, `${group.startFrame}-${group.endFrame}`);
+      }
+      cachedFiles.push(cacheFile);
+    }
+
+    const listBody = cachedFiles
+      .map((f) => `file '${f.replace(/'/g, `'\\''`)}'`)
+      .join('\n') + '\n';
+    fs.writeFileSync(concatListPath, listBody, 'utf8');
+
+    const concatRes = spawnSync(
+      'ffmpeg',
+      ['-v', 'error', '-f', 'concat', '-safe', '0', '-i', concatListPath, '-c', 'copy', '-y', rawRenderOut],
+      {encoding: 'utf8'},
+    );
+    if (concatRes.status !== 0) {
+      console.error('ffmpeg concat failed:', concatRes.stderr);
+      process.exit(concatRes.status ?? 1);
+    }
+  } else {
+    renderRangeTo(rawRenderOut, frameRangeArg);
   }
 
   if (shouldMaster) {
@@ -88,12 +233,13 @@ try {
   }
 } finally {
   fs.rmSync(tmpPropsPath, {force: true});
+  fs.rmSync(concatListPath, {force: true});
   if (shouldMaster) {
     fs.rmSync(rawRenderOut, {force: true});
   }
 }
 
-if (values['skip-qa']) {
+if (isPartial || values['skip-qa']) {
   process.exit(0);
 }
 
@@ -137,7 +283,7 @@ const indices = Array.from({length: 6}, (_, idx) =>
 );
 const uniqueIndices = [...new Set(indices)];
 const selectExpr = uniqueIndices.map((n) => `eq(n,${n})`).join('+');
-const qaSheetPath = path.join(project.outDir, `${project.slug}-qa-sheet.jpg`);
+const qaSheetPath = path.join(project.outDir, `${slugBase}-qa-sheet.jpg`);
 
 const ffmpegRes = spawnSync(
   'ffmpeg',
@@ -164,11 +310,9 @@ if (ffmpegRes.status !== 0) {
   process.exit(ffmpegRes.status ?? 1);
 }
 
-const hasAudio = (probe.streams ?? []).some((s) => s.codec_type === 'audio');
-const lufs = hasAudio ? measureLoudness(outFile) : null;
-const lufsLabel = lufs !== null ? ` | ${lufs.toFixed(1)} LUFS` : '';
-
-const sizeMb = (fs.statSync(outFile).size / (1024 * 1024)).toFixed(2);
+const loudness = shouldMaster ? measureLoudness(outFile) : null;
+const loudnessNote = loudness ? ` | loudness=${loudness.input_i} LUFS` : '';
 console.log(
-  `QA PASS: ${outFile} (${sizeMb} MB) | ${videoStream.codec_name} ${videoStream.width}x${videoStream.height} | ${actualDuration.toFixed(2)}s (expected ${expectedDuration.toFixed(2)}s)${lufsLabel} | sheet: ${qaSheetPath}`,
+  `QA OK: ${outFile} (${videoStream.width}x${videoStream.height}, ${actualDuration.toFixed(2)}s${loudnessNote})`,
 );
+console.log(`QA sheet: ${qaSheetPath}`);

@@ -44,7 +44,7 @@ export const SceneOverlay: React.FC<{
 
   const positionStyle: React.CSSProperties =
     pos === 'top'
-      ? {top: metrics.isLandscape ? 48 : 88}
+      ? {top: metrics.overlayTop}
       : pos === 'bottom'
         ? {bottom: metrics.headingBottom + 24}
         : {top: '50%', transform: `translateY(calc(-50% + ${translateY}px)) scale(${scale})`};

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
+import {prepareHyperframeBeats} from './lib/hyperframes.mjs';
 import {REMOTION_BIN, REPO_ROOT, resolveProject} from './lib/project.mjs';
 import {validateTimeline} from './validate-timeline.mjs';
 
@@ -23,7 +24,7 @@ Options:
 }
 
 const project = resolveProject(values.project);
-const validation = validateTimeline(project.timelinePath, project.mediaDir);
+const validation = validateTimeline(project.timelinePath, project.mediaDir, project.dir);
 
 if (!validation.ok) {
   console.error(`Validation failed for ${project.timelinePath}:`);
@@ -33,8 +34,9 @@ if (!validation.ok) {
   process.exit(1);
 }
 
+const preparedTimeline = prepareHyperframeBeats(validation.timeline, project);
 const tmpPropsPath = path.join(os.tmpdir(), `shortforge-studio-${project.slug}-${process.pid}.json`);
-fs.writeFileSync(tmpPropsPath, JSON.stringify({timeline: validation.timeline}), 'utf8');
+fs.writeFileSync(tmpPropsPath, JSON.stringify({timeline: preparedTimeline}), 'utf8');
 
 const cleanup = () => {
   fs.rmSync(tmpPropsPath, {force: true});

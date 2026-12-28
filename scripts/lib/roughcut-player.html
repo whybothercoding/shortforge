@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ShortForge Rough-Cut Player</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0d0f14; color: #e2e8f0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    header { padding: 12px 20px; background: #131720; border-bottom: 1px solid #262c3a; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    header h1 { margin: 0; font-size: 16px; }
+    .hint { color: #94a3b8; font-size: 12px; }
+    .layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; padding: 16px 20px; min-height: calc(100vh - 54px); }
+    .panel { background: #131720; border: 1px solid #262c3a; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    video { width: 100%; max-height: 55vh; background: #000; border-radius: 8px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+    button:hover { background: #273449; }
+    button.primary { background: #0284c7; border-color: #0369a1; }
+    button.primary:hover { background: #0369a1; }
+    button.danger { color: #fda4af; border-color: #4c1d2e; }
+    .time { font-variant-numeric: tabular-nums; font-size: 12px; color: #94a3b8; margin-left: auto; }
+    h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; }
+    .transcript { max-height: 28vh; overflow-y: auto; line-height: 1.8; padding: 8px; background: #0d1017; border-radius: 8px; border: 1px solid #1e293b; }
+    .word { display: inline-block; padding: 1px 4px; margin: 1px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+    .word.keep { background: #1e293b; color: #e2e8f0; }
+    .word.cut { background: transparent; color: #64748b; text-decoration: line-through; }
+    .word.active { outline: 1px solid #38bdf8; }
+    .segments { display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto; }
+    .seg { display: grid; grid-template-columns: 1fr 78px 78px auto; gap: 6px; align-items: center; background: #0d1017; border: 1px solid #1e293b; border-radius: 6px; padding: 6px; }
+    .seg input { background: #161b26; color: #f1f5f9; border: 1px solid #334155; border-radius: 4px; padding: 4px 6px; font-size: 12px; width: 100%; }
+    .status { font-size: 12px; color: #38bdf8; min-height: 18px; white-space: pre-wrap; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title">ShortForge Rough-Cut Player</h1>
+    <div class="hint">Shortcuts: Space play/pause · I mark in · O mark out · B mark beat</div>
+  </header>
+  <main class="layout">
+    <section class="panel">
+      <video id="video" controls src="/video"></video>
+      <div class="controls">
+        <button data-rate="1">1x</button>
+        <button data-rate="1.5">1.5x</button>
+        <button data-rate="2">2x</button>
+        <button id="markInBtn">Mark In (I)</button>
+        <button id="markOutBtn">Mark Out (O)</button>
+        <button id="addBeatBtn">Add Beat (B)</button>
+        <span class="time" id="timeDisplay">0.00s (in: — / out: —)</span>
+      </div>
+      <div class="controls" style="justify-content: space-between;">
+        <h2>Transcript (click words to keep/cut)</h2>
+        <button id="groupWordsBtn">Auto-group kept words</button>
+      </div>
+      <div id="transcript" class="transcript">Loading transcript…</div>
+    </section>
+
+    <section class="panel">
+      <div class="controls" style="justify-content: space-between;">
+        <h2>Segments & Beats</h2>
+        <button id="addSegBtn">+ Segment</button>
+      </div>
+      <div id="segments" class="segments"></div>
+      <div class="controls">
+        <button id="saveBtn">Save roughcut.json</button>
+        <button id="spliceBtn" class="primary">Save &amp; Splice MP4</button>
+      </div>
+      <div id="status" class="status"></div>
+    </section>
+  </main>
+
+  <script>
+    const video = document.getElementById('video');
+    const transcriptEl = document.getElementById('transcript');
+    const segmentsEl = document.getElementById('segments');
+    const statusEl = document.getElementById('status');
+    const timeDisplay = document.getElementById('timeDisplay');
+
+    let words = [];
+    let segments = [];
+    let markIn = null;
+    let markOut = null;
+
+    function fmt(t) { return (Number(t) || 0).toFixed(2); }
+
+    function updateTime() {
+      const inTxt = markIn === null ? '—' : fmt(markIn) + 's';
+      const outTxt = markOut === null ? '—' : fmt(markOut) + 's';
+      timeDisplay.textContent = `${fmt(video.currentTime)}s (in: ${inTxt} / out: ${outTxt})`;
+      for (const el of transcriptEl.querySelectorAll('.word')) {
+        const s = Number(el.dataset.start);
+        const e = Number(el.dataset.end);
+        el.classList.toggle('active', video.currentTime >= s && video.currentTime <= e);
+      }
+    }
+
+    function renderTranscript() {
+      if (!words.length) {
+        transcriptEl.textContent = 'No captions.json loaded. Use I / O / B shortcuts to add segments manually.';
+        return;
+      }
+      transcriptEl.innerHTML = '';
+      words.forEach((w, idx) => {
+        const span = document.createElement('span');
+        span.className = 'word ' + (w.keep === false ? 'cut' : 'keep');
+        span.textContent = w.word;
+        span.dataset.start = w.startSec;
+        span.dataset.end = w.endSec;
+        span.title = `${fmt(w.startSec)}s – ${fmt(w.endSec)}s`;
+        span.onclick = () => {
+          w.keep = w.keep === false ? true : false;
+          span.className = 'word ' + (w.keep ? 'keep' : 'cut');
+          video.currentTime = w.startSec;
+        };
+        transcriptEl.appendChild(span);
+      });
+    }
+
+    function renderSegments() {
+      segmentsEl.innerHTML = '';
+      if (!segments.length) {
+        const empty = document.createElement('div');
+        empty.className = 'hint';
+        empty.textContent = 'No segments yet. Auto-group kept words or press I then O.';
+        segmentsEl.appendChild(empty);
+        return;
+      }
+      segments.forEach((seg, idx) => {
+        const row = document.createElement('div');
+        row.className = 'seg';
+
+        const beatInput = document.createElement('input');
+        beatInput.value = seg.beatId || `beat-${idx + 1}`;
+        beatInput.onchange = () => { seg.beatId = beatInput.value; };
+
+        const startInput = document.createElement('input');
+        startInput.type = 'number';
+        startInput.step = '0.05';
+        startInput.value = fmt(seg.startSec);
+        startInput.onchange = () => { seg.startSec = Math.max(0, Number(startInput.value)); };
+
+        const endInput = document.createElement('input');
+        endInput.type = 'number';
+        endInput.step = '0.05';
+        endInput.value = fmt(seg.endSec);
+        endInput.onchange = () => { seg.endSec = Math.max(seg.startSec + 0.05, Number(endInput.value)); };
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'danger';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => { segments.splice(idx, 1); renderSegments(); };
+
+        row.append(beatInput, startInput, endInput, delBtn);
+        segmentsEl.appendChild(row);
+      });
+    }
+
+    function autoGroupWords() {
+      const kept = words.filter((w) => w.keep !== false);
+      if (!kept.length) { statusEl.textContent = 'No kept words to group.'; return; }
+      const grouped = [];
+      let cur = { beatId: 'beat-1', startSec: kept[0].startSec, endSec: kept[0].endSec };
+      for (let i = 1; i < kept.length; i++) {
+        const w = kept[i];
+        if (w.startSec - cur.endSec > 0.35) {
+          grouped.push(cur);
+          cur = { beatId: `beat-${grouped.length + 1}`, startSec: w.startSec, endSec: w.endSec };
+        } else {
+          cur.endSec = Math.max(cur.endSec, w.endSec);
+        }
+      }
+      grouped.push(cur);
+      segments = grouped;
+      renderSegments();
+      statusEl.textContent = `Grouped into ${segments.length} segment(s).`;
+    }
+
+    function markInNow() { markIn = video.currentTime; updateTime(); }
+    function markOutNow() {
+      markOut = video.currentTime;
+      const start = markIn === null ? 0 : Math.min(markIn, markOut);
+      const end = markIn === null ? markOut : Math.max(markIn, markOut);
+      if (end > start + 0.05) {
+        segments.push({ beatId: `beat-${segments.length + 1}`, startSec: Number(start.toFixed(2)), endSec: Number(end.toFixed(2)) });
+        markIn = null;
+        markOut = null;
+        renderSegments();
+      }
+      updateTime();
+    }
+
+    function addBeatAtCursor() {
+      const t = Number(video.currentTime.toFixed(2));
+      const end = video.duration && video.duration > t + 1 ? Number((t + 2).toFixed(2)) : Number((t + 1).toFixed(2));
+      segments.push({ beatId: `beat-${segments.length + 1}`, startSec: t, endSec: end });
+      renderSegments();
+    }
+
+    async function postJson(url, body) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      return { ok: res.ok, data: await res.json() };
+    }
+
+    document.querySelectorAll('[data-rate]').forEach((btn) => {
+      btn.onclick = () => { video.playbackRate = Number(btn.dataset.rate); };
+    });
+    document.getElementById('markInBtn').onclick = markInNow;
+    document.getElementById('markOutBtn').onclick = markOutNow;
+    document.getElementById('addBeatBtn').onclick = addBeatAtCursor;
+    document.getElementById('addSegBtn').onclick = addBeatAtCursor;
+    document.getElementById('groupWordsBtn').onclick = autoGroupWords;
+
+    document.getElementById('saveBtn').onclick = async () => {
+      statusEl.textContent = 'Saving roughcut.json…';
+      const { ok, data } = await postJson('/api/save', { segments, words });
+      statusEl.textContent = ok ? `Saved ${data.path}` : `Error: ${data.error}`;
+    };
+
+    document.getElementById('spliceBtn').onclick = async () => {
+      statusEl.textContent = 'Saving & splicing MP4 via ffmpeg…';
+      const { ok, data } = await postJson('/api/splice', { segments, words });
+      statusEl.textContent = ok ? `Spliced ${data.outPath} (${segments.length} segment(s))` : `Error: ${data.error}`;
+    };
+
+    video.ontimeupdate = updateTime;
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') { e.preventDefault(); video.paused ? video.play() : video.pause(); }
+      else if (e.key === 'i' || e.key === 'I') markInNow();
+      else if (e.key === 'o' || e.key === 'O') markOutNow();
+      else if (e.key === 'b' || e.key === 'B') addBeatAtCursor();
+    });
+
+    (async () => {
+      const res = await fetch('/api/state');
+      const state = await res.json();
+      document.getElementById('title').textContent = `Rough-Cut Player — ${state.inputName}`;
+      words = (state.captions?.words || []).map((w) => ({ ...w, keep: w.keep !== false }));
+      segments = state.segments || [];
+      renderTranscript();
+      renderSegments();
+    })();
+  </script>
+</body>
+</html>

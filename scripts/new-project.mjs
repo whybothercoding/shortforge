@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
-import {ASPECT_PRESETS, REPO_ROOT, resolveProject, sameDir} from './lib/project.mjs';
+import {ASPECT_PRESETS, OUTPUT_ROOT, REPO_ROOT, resolveProject, sameDir} from './lib/project.mjs';
 
 const {values, positionals} = parseArgs({
   allowPositionals: true,
@@ -55,7 +55,7 @@ if (values.here) {
 
   if (inRepoRoot) {
     project = resolveProject(slug);
-    subtitle = 'Ready for media in projects/' + slug + '/media';
+    subtitle = 'Ready for media in ' + project.mediaDir;
   } else {
     if (!/^[a-z0-9][a-z0-9-_]*$/.test(slug)) {
       console.error(`Invalid project slug "${slug}". Use lowercase alphanumeric, "-", or "_" starting with [a-z0-9].`);
@@ -67,7 +67,9 @@ if (values.here) {
       dir,
       timelinePath: path.join(dir, 'timeline.json'),
       mediaDir: path.join(dir, 'media'),
-      outDir: path.join(dir, 'out'),
+      beatsDir: path.join(dir, 'beats'),
+      cacheDir: path.join(dir, '.cache'),
+      outDir: path.join(OUTPUT_ROOT, slug, 'out'),
     };
     subtitle = 'Ready for media in media/';
   }
@@ -78,6 +80,10 @@ if (fs.existsSync(project.timelinePath)) {
   process.exit(1);
 }
 
+const projectSubfolders = ['raw', 'references', 'b-roll', 'beats'];
+for (const sub of projectSubfolders) {
+  fs.mkdirSync(path.join(project.dir, sub), {recursive: true});
+}
 fs.mkdirSync(project.mediaDir, {recursive: true});
 fs.mkdirSync(project.outDir, {recursive: true});
 
@@ -100,6 +106,10 @@ const starterTimeline = {
 fs.writeFileSync(project.timelinePath, JSON.stringify(starterTimeline, null, 2) + '\n', 'utf8');
 
 console.log(`Created project "${project.slug}" (${values.preset}):`);
-console.log(`  timeline: ${project.timelinePath}`);
-console.log(`  media:    ${project.mediaDir}`);
-console.log(`  out:      ${project.outDir}`);
+console.log(`  timeline:   ${project.timelinePath}`);
+console.log(`  raw:        ${path.join(project.dir, 'raw')}`);
+console.log(`  references: ${path.join(project.dir, 'references')}`);
+console.log(`  b-roll:     ${path.join(project.dir, 'b-roll')}`);
+console.log(`  beats:      ${project.beatsDir ?? path.join(project.dir, 'beats')}`);
+console.log(`  media:      ${project.mediaDir}`);
+console.log(`  out:        ${project.outDir}`);

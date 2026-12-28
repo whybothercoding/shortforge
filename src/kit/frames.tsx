@@ -240,7 +240,7 @@ export const ReadmeScene: React.FC<{
         </div>
       </div>
 
-      <div style={{position: 'absolute', left: metrics.padX, right: metrics.padX, bottom: Math.max(44, metrics.headingBottom - 40)}}>
+      <div style={{position: 'absolute', left: metrics.padX, right: metrics.padX, bottom: metrics.headingBottom}}>
         <AnimatedHeading effect={textEffect} badge={badge} title={title} subtitle={subtitle} delayFrames={6} theme={theme} />
       </div>
     </AbsoluteFill>

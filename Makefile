@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help doctor typecheck new validate studio render transcribe ingest-screen ingest-audio ingest-web ingest-youtube jumpcut tts
+.PHONY: help doctor typecheck new validate storyboard roughcut studio render transcribe ingest-screen ingest-audio ingest-web ingest-youtube jumpcut tts
 
 PRESET ?= 9:16
 CHROME := /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
@@ -14,6 +14,8 @@ help:
 	@echo "  make typecheck                               Run TypeScript check"
 	@echo "  make new P=<slug> [PRESET=9:16]              Scaffold projects/<slug>/"
 	@echo "  make validate [P=<slug>]                     Validate timeline.json"
+	@echo "  make storyboard [P=<slug>]                   Generate per-scene stills & HTML storyboard"
+	@echo "  make roughcut IN=<file> [P=<slug>]           Launch local rough-cut player"
 	@echo "  make studio [P=<slug>]                       Launch Remotion Studio"
 	@echo "  make render [P=<slug>] [FLAGS=\"--no-master\"] Render, master, and QA"
 	@echo "  make transcribe IN=<file> [P=<slug>]         Transcribe VO with silence detection"
@@ -59,6 +61,13 @@ new:
 
 validate:
 	npm run validate $(if $(P),-- --project $(P),)
+
+storyboard:
+	npm run storyboard $(if $(P),-- --project $(P),)
+
+roughcut:
+	@test -n "$(IN)" || (echo "Error: IN=<file> is required" && exit 1)
+	npm run roughcut -- --input "$(IN)" $(PROJECT_FLAG)
 
 studio:
 	npm run studio $(if $(P),-- --project $(P),)

@@ -22,6 +22,7 @@ export const resolveDimensions = (
 export interface LayoutMetrics {
   isLandscape: boolean;
   padX: number;
+  overlayTop: number;
   headingBottom: number;
   titleFontSize: number;
   subtitleFontSize: number;
@@ -37,6 +38,7 @@ export const getLayoutMetrics = (width: number, height: number): LayoutMetrics =
     return {
       isLandscape: true,
       padX: 88,
+      overlayTop: 48,
       headingBottom: 64,
       titleFontSize: 58,
       subtitleFontSize: 26,
@@ -53,6 +55,7 @@ export const getLayoutMetrics = (width: number, height: number): LayoutMetrics =
     return {
       isLandscape: false,
       padX: 48,
+      overlayTop: 64,
       headingBottom: 68,
       titleFontSize: 50,
       subtitleFontSize: 24,
@@ -68,6 +71,7 @@ export const getLayoutMetrics = (width: number, height: number): LayoutMetrics =
     return {
       isLandscape: false,
       padX: 52,
+      overlayTop: 72,
       headingBottom: 96,
       titleFontSize: 56,
       subtitleFontSize: 27,
@@ -81,14 +85,15 @@ export const getLayoutMetrics = (width: number, height: number): LayoutMetrics =
 
   return {
     isLandscape: false,
-    padX: 56,
-    headingBottom: 130,
-    titleFontSize: 64,
-    subtitleFontSize: 30,
-    badgeFontSize: 22,
-    readmePadTop: 110,
-    readmePadBottom: 290,
+    padX: 72,
+    overlayTop: 260,
+    headingBottom: 420,
+    titleFontSize: 56,
+    subtitleFontSize: 26,
+    badgeFontSize: 20,
+    readmePadTop: 260,
+    readmePadBottom: 600,
     youtubeCardWidth: '100%',
-    outroPadX: 64,
+    outroPadX: 72,
   };
 };

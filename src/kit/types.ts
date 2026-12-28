@@ -28,7 +28,8 @@ export type SceneType =
   | 'bullet-panel'
   | 'split-screen'
   | 'metric-card'
-  | 'video-bg';
+  | 'video-bg'
+  | 'hyperframe';
 
 export interface CalloutSpec {
   x: number;
@@ -148,6 +149,7 @@ export interface SceneSpec {
   id: string;
   type: SceneType;
   src?: string;
+  html?: string;
   url?: string;
   startFrom?: number;
   endAt?: number;

@@ -6,3 +6,5 @@ projects/
 .playwright-cli/
 voices/
 music/
+.cache/
+**/.hyperframes/

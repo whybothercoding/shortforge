@@ -144,7 +144,7 @@ export const ShortComposition: React.FC<ShortCompositionProps> = ({timeline}) =>
                 theme={timeline.theme}
               />
             );
-          } else if (scene.type === 'video-bg' && scene.src) {
+          } else if ((scene.type === 'video-bg' || scene.type === 'hyperframe') && scene.src) {
             content = (
               <VideoBgScene
                 src={scene.src}

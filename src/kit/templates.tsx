@@ -53,7 +53,8 @@ export const KineticTypeScene: React.FC<{
             display: 'inline-block',
             backgroundColor: resolved.accent,
             color: '#ffffff',
-            padding: '2px 18px',
+            padding: '4px 18px 10px',
+            lineHeight: 1.12,
             borderRadius: resolved.pillRadius,
             margin: '0 4px',
           }}
@@ -199,7 +200,7 @@ export const BulletPanelScene: React.FC<{
         style={{
           justifyContent: 'center',
           alignItems: 'center',
-          padding: `${metrics.isLandscape ? 64 : 110}px ${metrics.padX}px ${metrics.headingBottom + 180}px`,
+          padding: `${metrics.isLandscape ? 64 : metrics.overlayTop}px ${metrics.padX}px ${metrics.headingBottom + 200}px`,
         }}
       >
         <div
@@ -556,7 +557,7 @@ export const MetricCardScene: React.FC<{
         style={{
           justifyContent: 'center',
           alignItems: 'center',
-          padding: `0 ${metrics.padX}px ${metrics.headingBottom + 120}px`,
+          padding: `${metrics.isLandscape ? 0 : metrics.overlayTop}px ${metrics.padX}px ${metrics.headingBottom + 200}px`,
         }}
       >
         <div

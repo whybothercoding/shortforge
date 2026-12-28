@@ -28,7 +28,7 @@ Deterministic, frame-driven Remotion primitives (zero `motion`/`framer-motion` w
 - `4:5` — `1080×1350` portrait feed
 - Optional `width` / `height` on `TimelineSpec` override `preset`.
 
-## Scene Rigs (`type`) — 10
+## Scene Rigs (`type`) — 11
 - `screen` — zoomed 16:9 screen recording (`zoom`, `callout?`, `startFrom?`, `endAt?`, `muted?`, `volume?`)
 - `github-readme` — framed browser card with vertical scroll (`scroll`, `tilt25d?`, `url?`)
 - `youtube-clip` — centered 16:9 card over blurred ambient fill (`startFrom?`, `endAt?`, `muted?`, `volume?`)
@@ -39,6 +39,7 @@ Deterministic, frame-driven Remotion primitives (zero `motion`/`framer-motion` w
 - `split-screen` — responsive 2-panel image/video comparison (`panels: [SplitPanel, SplitPanel]`) with animated accent divider
 - `metric-card` — eased KPI count-up (`metric: { value, prefix?, suffix?, decimals?, label, delta? }`) or editorial pull-quote (`quote: { text, author, role? }`)
 - `video-bg` — full-bleed `objectFit: 'cover'` video clip (`startFrom?`, `endAt?`, `muted?`, `volume?`, `zoom?`)
+- `hyperframe` — hybrid HyperFrames HTML/CSS/GSAP beat (`html: "beats/<id>/index.html"` or directory containing `index.html`). Auto-rendered & cached via `npx hyperframes render` into `media/.hyperframes/` and composited inside `<VideoBgScene>` with full access to transitions, overlays, `faceBubble`, `brandLogo`, captions, and audio mastering.
 
 ## Floating Overlays (`scene.overlay`) — 3
 Rendered inside any scene with spring entrance (`startFrame?`, default `10`) and exit (`endFrame?`, default `durationFrames - 8`) at `position?: 'top' | 'center' | 'bottom'`:

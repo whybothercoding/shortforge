@@ -6,6 +6,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const REPO_ROOT = path.resolve(__dirname, '..', '..');
+// Every render lands in the shared media output folder ($MEDIA_OUTPUT_DIR, default ../output next to this repo).
+export const MEDIA_OUTPUT = path.resolve(process.env.MEDIA_OUTPUT_DIR || path.join(REPO_ROOT, '..', 'output'));
+export const OUTPUT_ROOT = path.join(MEDIA_OUTPUT, 'shortforge');
 export const REMOTION_BIN = path.join(REPO_ROOT, 'node_modules', '.bin', 'remotion');
 export const CHROME_EXECUTABLE = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
@@ -46,18 +49,21 @@ export function resolveDimensions(timeline) {
 
 export function resolveProject(slug) {
   if (slug) {
-    if (!/^[a-z0-9][a-z0-9-_]*$/.test(slug)) {
-      throw new Error(`Invalid project slug "${slug}". Use lowercase alphanumeric, "-", or "_" starting with [a-z0-9].`);
+    if (!/^[a-z0-9][a-z0-9-_]*(?:\/[a-z0-9][a-z0-9-_]*)*$/.test(slug)) {
+      throw new Error(`Invalid project slug "${slug}". Use lowercase alphanumeric, "-", or "_" (optionally "<brand>/<slug>").`);
     }
 
-    const dir = path.join(REPO_ROOT, 'projects', slug);
+    const parts = slug.split('/');
+    const dir = path.join(OUTPUT_ROOT, ...parts);
     return {
       slug,
       dir,
       timelinePath: path.join(dir, 'timeline.json'),
       mediaDir: path.join(dir, 'media'),
+      beatsDir: path.join(dir, 'beats'),
+      cacheDir: path.join(dir, '.cache'),
       outDir: path.join(dir, 'out'),
-      defaultOutFile: path.join(dir, 'out', `${slug}.mp4`),
+      defaultOutFile: path.join(dir, 'out', `${parts[parts.length - 1]}.mp4`),
     };
   }
 
@@ -68,8 +74,10 @@ export function resolveProject(slug) {
       dir: REPO_ROOT,
       timelinePath: path.join(REPO_ROOT, 'src', 'timeline.json'),
       mediaDir: path.join(REPO_ROOT, 'public'),
-      outDir: path.join(REPO_ROOT, 'out'),
-      defaultOutFile: path.join(REPO_ROOT, 'out', 'test-short.mp4'),
+      beatsDir: path.join(REPO_ROOT, 'src', 'beats'),
+      cacheDir: path.join(REPO_ROOT, '.cache'),
+      outDir: path.join(OUTPUT_ROOT, 'test-short', 'out'),
+      defaultOutFile: path.join(OUTPUT_ROOT, 'test-short', 'out', 'test-short.mp4'),
     };
   }
 
@@ -79,7 +87,9 @@ export function resolveProject(slug) {
     dir: cwd,
     timelinePath: path.join(cwd, 'timeline.json'),
     mediaDir: path.join(cwd, 'media'),
-    outDir: path.join(cwd, 'out'),
-    defaultOutFile: path.join(cwd, 'out', `${localSlug}.mp4`),
+    beatsDir: path.join(cwd, 'beats'),
+    cacheDir: path.join(cwd, '.cache'),
+    outDir: path.join(OUTPUT_ROOT, localSlug, 'out'),
+    defaultOutFile: path.join(OUTPUT_ROOT, localSlug, 'out', `${localSlug}.mp4`),
   };
 }

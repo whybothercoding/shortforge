@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit",
     "render": "node scripts/render.mjs",
     "validate": "node scripts/validate-timeline.mjs",
+    "storyboard": "node scripts/storyboard.mjs",
+    "roughcut": "node scripts/roughcut.mjs",
     "new-project": "node scripts/new-project.mjs",
     "ingest": "node scripts/ingest.mjs",
     "studio": "node scripts/studio.mjs",

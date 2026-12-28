@@ -15,6 +15,7 @@ const VALID_SCENE_TYPES = new Set([
   'split-screen',
   'metric-card',
   'video-bg',
+  'hyperframe',
 ]);
 const VALID_TEXT_EFFECTS = new Set([
   'slide-up',
@@ -45,7 +46,7 @@ const VALID_FACE_BUBBLE_SHAPES = new Set(['circle', 'rounded']);
 const isPositiveInt = (v) => Number.isInteger(v) && v > 0;
 const isNonNegInt = (v) => Number.isInteger(v) && v >= 0;
 
-export function validateTimeline(timelinePath, mediaDir) {
+export function validateTimeline(timelinePath, mediaDir, projectDir = path.dirname(timelinePath)) {
   const errors = [];
 
   if (!fs.existsSync(timelinePath)) {
@@ -286,7 +287,26 @@ export function validateTimeline(timelinePath, mediaDir) {
         errors.push(`${label}.textEffect "${scene.textEffect}" is invalid`);
       }
 
-      if (scene.type === 'screen' || scene.type === 'github-readme' || scene.type === 'youtube-clip' || scene.type === 'ken-burns' || scene.type === 'video-bg') {
+      if (scene.type === 'hyperframe') {
+        if (typeof scene.html !== 'string' || scene.html.trim() === '') {
+          errors.push(`${label}.html is required for type "hyperframe"`);
+        } else {
+          const resolvedHtml = path.resolve(projectDir, scene.html);
+          if (!fs.existsSync(resolvedHtml)) {
+            errors.push(`${label}.html not found on disk: ${resolvedHtml}`);
+          } else {
+            const stat = fs.statSync(resolvedHtml);
+            if (stat.isDirectory()) {
+              const indexHtml = path.join(resolvedHtml, 'index.html');
+              if (!fs.existsSync(indexHtml)) {
+                errors.push(`${label}.html directory missing index.html: ${indexHtml}`);
+              }
+            } else if (!resolvedHtml.toLowerCase().endsWith('.html')) {
+              errors.push(`${label}.html must be an .html file or a directory containing index.html: ${resolvedHtml}`);
+            }
+          }
+        }
+      } else if (scene.type === 'screen' || scene.type === 'github-readme' || scene.type === 'youtube-clip' || scene.type === 'ken-burns' || scene.type === 'video-bg') {
         if (typeof scene.src !== 'string' || scene.src.trim() === '') {
           errors.push(`${label}.src is required for type "${scene.type}"`);
         } else {
@@ -478,7 +498,7 @@ Options:
   }
 
   const project = resolveProject(values.project);
-  const result = validateTimeline(project.timelinePath, project.mediaDir);
+  const result = validateTimeline(project.timelinePath, project.mediaDir, project.dir);
 
   if (!result.ok) {
     console.error(`Validation failed for ${project.timelinePath}:`);

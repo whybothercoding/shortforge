@@ -70,9 +70,9 @@ shortforge help
 
 ## Usage Guide (Step-by-Step)
 
-You can run `shortforge` inside **any directory** — it reads and writes `./timeline.json`, `./media/`, and `./out/` in your current working directory.
+You can run `shortforge` inside **any directory** — it reads `./timeline.json` and `./media/` in your current working directory. Renders always land in the shared output folder `tools/media/output/shortforge/<folder-name>/out/` (override the root with `$MEDIA_OUTPUT_DIR`, one render with `--out`).
 
-> Inside the ShortForge repo itself, you can also pass `--project <slug>` to manage projects under `projects/<slug>/`, or omit it to use the built-in `src/timeline.json` + `public/` demo.
+> Inside the ShortForge repo itself, you can also pass `--project <slug>` to manage projects under `tools/media/output/shortforge/<slug>/`, or omit it to use the built-in `src/timeline.json` + `public/` demo.
 
 ### Step 1: Initialize a Project Folder
 
@@ -84,7 +84,7 @@ shortforge init --preset 9:16
 This creates:
 - `timeline.json` (starter timeline)
 - `media/` (your normalized video, audio, image, and `captions.json` assets)
-- `out/` (rendered MP4s and QA contact sheets)
+- `out/` (rendered MP4s and QA contact sheets; in a local folder this stays in the shared output folder instead)
 
 Supported presets: `9:16` (default), `16:9`, `1:1`, `4:5`.
 
@@ -226,9 +226,9 @@ shortforge studio
 shortforge render
 ```
 
-Your finished video and QA sheet land in `out/`:
-- `out/<folder-name>.mp4` (or pass `--out path/to/final.mp4`)
-- `out/<folder-name>-qa-sheet.jpg` (3×2 frame contact sheet)
+Your finished video and QA sheet land in `tools/media/output/shortforge/<folder-name>/out/`:
+- `<folder-name>.mp4` (or pass `--out path/to/final.mp4`)
+- `<folder-name>-qa-sheet.jpg` (3×2 frame contact sheet)
 
 ---
 
@@ -236,8 +236,8 @@ Your finished video and QA sheet land in `out/`:
 
 | Command | Purpose |
 | --- | --- |
-| `shortforge init [--preset 9:16\|16:9\|1:1\|4:5]` | Initialize `./timeline.json`, `./media/`, and `./out/` in the current folder |
-| `shortforge new <slug> [--preset ...]` | Create a new project folder (or `projects/<slug>/` when inside the repo) |
+| `shortforge init [--preset 9:16\|16:9\|1:1\|4:5]` | Initialize `./timeline.json` and `./media/` in the current folder (renders go to the shared output folder) |
+| `shortforge new <slug> [--preset ...]` | Create a new project folder (or `tools/media/output/shortforge/<slug>/` when inside the repo) |
 | `shortforge ingest <screen\|youtube\|web\|audio> [options]` | Normalize or capture media into `media/` |
 | `shortforge jumpcut --input <video> [--dry-run]` | Auto-splice detected silences out of talking-head video |
 | `shortforge transcribe --input <file> [--prompt "..."] [--script <path>] [--trim-silence]` | Generate word-level `captions.json` via `mlx-whisper` |
