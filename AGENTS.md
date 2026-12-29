@@ -12,6 +12,5 @@ Global CLI (`shortforge`, symlinked into `~/.local/bin`, reads `./timeline.json`
 
 ## Rules
 
-- Check `src/kit/CATALOG.md` before adding new transitions, text effects, or scene rigs.
 - Keep all animations deterministic and frame-driven (`useCurrentFrame()`, `interpolate()`, `spring()`, `presentationProgress`). Never use CSS `@keyframes`, `requestAnimationFrame`, `Math.random()`, or wall-clock libraries like `motion` / `framer-motion`.
 - Keep per-project editorial state and media isolated in local project folders (`./timeline.json` + `./media/`) or `$MEDIA_OUTPUT_DIR/<slug>/` / `…/<brand>/<slug>/` (e.g., `--project arketa/arketa-trailer`; `src/timeline.json` is the self-contained default demo), separate from rendering components in `src/kit/`.
