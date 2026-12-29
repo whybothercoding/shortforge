@@ -297,3 +297,7 @@ make new P=my-short PRESET=9:16
 make tts TEXT="Hello world" P=my-short LANG=en
 make render P=my-short
 ```
+
+## License
+
+MIT (see [LICENSE](LICENSE)) for the shortforge code. Remotion, a dependency, keeps its own [licence terms](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md): some companies need a paid Remotion licence.
